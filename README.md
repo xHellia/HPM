@@ -15,6 +15,16 @@ The development branch adds [generated agent instructions](docs/customization.md
 mapping, and an [optional Figma workflow](docs/design.md). Linear is the preferred
 shared knowledge and task provider; Notion is not a supported HPM provider.
 These features require a new live pilot before production migration.
+
+The native account plugin is built from the same sources by `python tools/package.py`
+as `dist/hpm-native-chatgpt.zip`. This account-only adapter bundles all seven
+Skills and the verified GitHub/Linear app bindings. Figma remains opt-in via
+the separately connected host tool: account plugin uploads reject optional
+app dependencies, so Figma is intentionally not a required app. Its Skills and
+reference guide remain packaged. Native account packaging does not imply
+public directory submission or runtime invocation verification. The portable
+plugin and standalone cloud skill remain independent of these app bindings.
+
 The earlier Sandbox reported a cloud-to-local implementation handoff and cloud
 verification; that does not establish native plugin activation, independent
 fresh-session recovery, reverse bootstrap or live adoption.

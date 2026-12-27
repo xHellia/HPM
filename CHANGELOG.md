@@ -12,6 +12,9 @@
   team pagination.
 - Add optional connector-driven Figma workflow and a Linear-first documentation
   policy; no native Figma adapter or Notion integration.
+- Add reproducible native ChatGPT account packaging with final HPM identity,
+  GitHub/Linear app bindings and optional separately connected Figma workflow.
+  Keep the portable package provider-client independent.
 - New behavior is development-only until real-client acceptance.
 - Adopt the MIT license for HPM and include the license in all future installation archives.
 

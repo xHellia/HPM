@@ -1,4 +1,4 @@
-"""Build a portable plugin, a local marketplace and one self-contained cloud skill."""
+"""Build portable, local marketplace, standalone cloud skill and account-only plugin artifacts."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -55,6 +55,26 @@ def build():
     (DIST / "hpm-plugin.zip").write_bytes(archive(plugin))
     (DIST / "hpm-codex.zip").write_bytes(archive(local))
     (DIST / "hpm-chatgpt.zip").write_bytes(archive(cloud))
+
+    # Account-specific ChatGPT packaging only; the portable HPM plugin stays
+    # agent-neutral and contains no OpenAI app bindings.
+    private_manifest = dict(manifest)
+    private_manifest.update(
+        homepage="https://github.com/xHellia/HPM",
+        repository="https://github.com/xHellia/HPM",
+        license="MIT",
+        author={"name": "xHellia"},
+        extensions={"com.openai": {
+            "interface": json.loads((ROOT / "tools/cloud/interface.json").read_text(encoding="utf-8")),
+            "apps": "./.app.json",
+        }},
+    )
+    native = {key: value for key, value in plugin.items() if not key.startswith("skills/hpm/scripts/")}
+    native["plugin.json"] = (json.dumps(private_manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    native[".app.json"] = (ROOT / "tools/cloud/apps.json").read_bytes()
+    native["assets/hpm.svg"] = (ROOT / "tools/cloud/hpm.svg").read_bytes()
+    (DIST / "hpm-native-chatgpt.zip").write_bytes(archive(native))
+
 
 
 if __name__ == "__main__":
