@@ -1,7 +1,6 @@
-# Connect existing projects without re-creating them (0.2 development)
+# Connect existing projects without re-creating them (HPM 0.2)
 
-This workflow is for disposable trials first. Do not migrate production projects
-until the owner has approved a comparative audit and live acceptance.
+Start with a read-only comparative audit and obtain explicit owner approval before adopting an existing project. HPM 0.2 has accepted functional cross-client recovery on an upgraded binding; unbound adoption requires controlled, project-specific verification. Do not assume general production migration readiness.
 
 1. Select the existing repository, Linear workspace, team and project by native
    IDs. Review current instructions, access, Git policy, document inventory,
@@ -69,5 +68,4 @@ The stored native project/context IDs are preserved. A published mapping must
 not be overridden for a single task. Missing optional states remain unavailable;
 record handoff/blocked evidence without an unrelated state transition.
 
-Actual Linear ProjectUpdate permissions, protected-branch publication, live
-migration and fresh cloud activation still require a controlled live trial.
+Actual Linear ProjectUpdate permissions for unbound adoption, protected-branch enforcement, knowledge migration fidelity and fresh cloud instruction activation still require project-specific verification.

@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased
+## [0.2.0](https://github.com/xHellia/HPM/releases/tag/v0.2.0) — 2026-12-27
 
 - Add Linux/Windows CI verification and deterministic archive/contract tests for
   all four distributions.
 - Record a controlled schema-1 to schema-2 PR upgrade and repeated cloud
-  readback without duplicate resources; remaining live release gates are open.
+  readback without duplicate resources; preserving native IDs and existing records.
 
 - Add agent-neutral instruction templates and an offline preview/apply generator
   that preserves project-specific instructions and detects managed-block drift.
@@ -20,7 +20,7 @@
 - Add reproducible native ChatGPT account packaging with final HPM identity,
   GitHub/Linear app bindings and optional separately connected Figma workflow.
   Keep the portable package provider-client independent.
-- New behavior is development-only until real-client acceptance.
+- Functional local and cloud recovery of the upgraded binding, handoff and verification artifact accepted by the owner. Strict cloud memory isolation and host instruction activation remain unverified. Unbound adoption, reverse bootstrap, interrupted live writes, Figma and detachment require separate project-specific verification.
 - Adopt the MIT license for HPM and include the license in all future installation archives.
 
 ## [0.1.0-alpha.1](https://github.com/xHellia/HPM/releases/tag/v0.1.0-alpha.1) — 2026-12-27

@@ -1,6 +1,6 @@
 {
   "name": "hpm-pilot",
-  "interface": {"displayName": "HPM Pilot"},
+  "interface": {"displayName": "HPM"},
   "plugins": [{
     "name": "hpm",
     "source": {"source": "local", "path": "./plugins/hpm"},
