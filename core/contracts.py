@@ -1,6 +1,7 @@
 """Pure provider-independent identity resolution. No network or credentials."""
 from dataclasses import dataclass
 from enum import Enum
+import re
 
 
 class State(str, Enum):
@@ -25,6 +26,7 @@ class Candidate:
     eligible: bool = True
     name: str = ""
     repository_urls: tuple[str, ...] = ()
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -62,3 +64,16 @@ def resolve(repository_id: str, candidates: list[Candidate],
 
 def may_create(result: Resolution, *, approved: bool, writable: bool) -> bool:
     return result.state == State.MISSING and approved is True and writable is True
+
+
+def repository_urls(text):
+    """Accept standalone plain or Linear-normalized Markdown repository links."""
+    urls = []
+    for line in text.splitlines():
+        line = line.strip()
+        match = re.fullmatch(r"\[[^\]\n]*\]\((https://github\.com/[^\s()]+)\)", line)
+        if match:
+            line = match[1]
+        if re.fullmatch(r"https://github\.com/[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+/?", line):
+            urls.append(line.rstrip("/"))
+    return tuple(urls)

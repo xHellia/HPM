@@ -1,12 +1,11 @@
 """Orchestrate native reads and writes without a local registry or recovery journal."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from .contracts import State, resolve
+from .contracts import ProjectRef, State, resolve, repository_urls
 from .model import (Binding, CollaborationProvider, Failure, HPMError, RepositoryProvider,
-                    identifier, project_name, repository_name, require)
+                    identifier, project_name, repository_name, require, STATES, validate_mapping)
 
 CONTEXT = "HPM Context"
-STATES = ("backlog", "ready", "in progress", "review", "done", "blocked")
 
 
 def context_link(repository_id, ref):
@@ -21,29 +20,77 @@ class Connection:
     actor: str
 
 
+@dataclass(frozen=True)
+class PreparedConnection:
+    binding: Binding
+    revision: str
+    actor: str
+    publication_pending: bool = True
+
+    @property
+    def config(self):
+        return self.binding.dump()
+
+
 class Workflow:
     def __init__(self, repository: RepositoryProvider, collaboration: CollaborationProvider):
         self.repository = repository
         self.linear = collaboration
 
-    def _discover(self, repo, workspace, team, saved=None):
+    def _discover(self, repo, workspace, team, saved=None, adopting=None):
         candidates = self.linear.projects(workspace, team)
         url = f"https://github.com/{repo.name}"
         for candidate in candidates:
             if candidate.repository_urls:
                 same_url = any(item.casefold() == url.casefold() for item in candidate.repository_urls)
-                require(same_url == (candidate.repository_id == repo.id),
+                require(same_url == (candidate.repository_id == repo.id)
+                        or (same_url and candidate.ref == adopting and candidate.repository_id is None),
                         "Linear repository URL and native ID disagree")
         result = resolve(repo.id, candidates, saved)
         if result.state not in (State.MATCH, State.MISSING):
             raise HPMError(Failure(result.state.value), "Resolve project identity before continuing")
         return next((candidate for candidate in candidates if candidate.ref == result.ref), None)
 
+    def _adoption(self, repo, workspace, team, project):
+        ref = ProjectRef("linear", workspace, identifier(project))
+        match = self._discover(repo, workspace, team, adopting=ref)
+        require(match is None or match.ref == ref, "Repository already bound elsewhere")
+        selected = [candidate for candidate in self.linear.projects(workspace, team) if candidate.ref == ref]
+        require(len(selected) == 1 and selected[0].eligible, "Existing project not eligible", Failure.NOT_FOUND)
+        candidate = selected[0]
+        require(candidate.repository_id in (None, repo.id), "Project already bound to another repository")
+        require(candidate.repository_id is not None or match is None, "Project link changed during discovery")
+        marker = context_link(repo.id, ref)
+        url = f"https://github.com/{repo.name}"
+        require(candidate.repository_id is not None or all(link.casefold() == url.casefold()
+                for link in candidate.repository_urls), "Existing repository link requires manual resolution")
+        docs = self.linear.documents(ref.project)
+        contexts = [doc for doc in docs if doc.title.casefold() == CONTEXT.casefold()
+                    or marker in doc.content.splitlines()]
+        require(len(contexts) <= 1, "Multiple context documents", Failure.AMBIGUOUS)
+        if contexts:
+            context = contexts[0]
+            require(context.project_id == ref.project and context.content.splitlines()[:1] == [marker]
+                    and url in repository_urls(context.content), "Existing context conflicts")
+        return candidate, docs
+
+    def audit_existing(self, repository, workspace, team, project):
+        repo = self.repository.read(repository_name(repository))
+        require(repo.config is None, "Published binding exists; use reconnect/upgrade")
+        self.linear.access(identifier(workspace), identifier(team))
+        candidate, docs = self._adoption(repo, workspace, team, project)
+        return {"repository": repo.name, "repository_id": repo.id, "revision": repo.revision,
+                "project": candidate, "documents": [{"id": d.id, "title": d.title} for d in docs],
+                "task_count": len(self.linear.tasks(candidate.ref.project)),
+                "states": self.linear.states(team), "read_only": True}
+
     def connect(self, repository, workspace=None, team=None, *, name=None, approved=False,
-                public_approved=False):
+                public_approved=False, mapping=None, prepare=False, adopt_project=None):
         repo = self.repository.read(repository_name(repository))
         saved = Binding.load(repo.config) if repo.config is not None else None
         if saved:
+            require(adopt_project is None or adopt_project == saved.project_id,
+                    "Selected project conflicts with published binding")
             require(saved.repository_id == repo.id and saved.repository.casefold() == repo.name.casefold(),
                     "Repository identity changed")
             require(workspace in (None, saved.workspace_id) and team in (None, saved.team_id)
@@ -51,7 +98,21 @@ class Workflow:
             workspace, team = saved.workspace_id, saved.team_id
         require(workspace and team, "Select a Linear workspace and team", Failure.APPROVAL)
         actor = self.linear.access(identifier(workspace), identifier(team))
-        match = self._discover(repo, workspace, team, saved.ref if saved else None)
+        if mapping is not None:
+            mapping = self._mapping(team, mapping)
+            if saved and mapping != saved.workflow_states:
+                require(prepare and approved, "Review a binding update using --prepare --approve",
+                        Failure.APPROVAL)
+                require(repo.private or public_approved, "Approve public disclosure of workflow IDs",
+                        Failure.APPROVAL)
+        if adopt_project and not saved:
+            require(prepare and approved, "Audit existing project, then authorize adoption via --prepare --approve",
+                    Failure.APPROVAL)
+            selected, _ = self._adoption(repo, workspace, team, adopt_project)
+            require(not name or name == selected.name, "Selected project name differs")
+            match = selected
+        else:
+            match = self._discover(repo, workspace, team, saved.ref if saved else None)
         url = f"https://github.com/{repo.name}"
         if not saved:
             require(approved is True, "Approve bootstrap for this repository and Linear team", Failure.APPROVAL)
@@ -59,6 +120,9 @@ class Workflow:
                     Failure.APPROVAL)
             require(repo.writable, "GitHub write access required", Failure.FORBIDDEN)
             require(self.repository.read(repository) == repo, "Repository changed during discovery")
+            if adopt_project and match.repository_id is None:
+                ref = self.linear.adopt_project(workspace, team, repo, match)
+                match = self._discover(repo, workspace, team, ref)
             if match is None:
                 require(name and name.strip(), "Select a project name", Failure.APPROVAL)
                 ref = self.linear.create_project(workspace, team, repo, project_name(name))
@@ -79,14 +143,19 @@ class Workflow:
             contexts = [self.linear.create_document(ref.project, CONTEXT, content)]
         context = contexts[0]
         require(context.project_id == ref.project and context.content.splitlines()[:1] == [marker]
-                and url in context.content.splitlines(),
+                and url in repository_urls(context.content),
                 "Context backlink mismatch")
         if saved:
             require(context.id == saved.context_document_id, "Context identifier mismatch")
+            if mapping is not None and mapping != saved.workflow_states:
+                return PreparedConnection(replace(saved, workflow_states=mapping), repo.revision, actor)
             return Connection(saved, repo.revision, None, actor)
-        binding = Binding(match.name, workspace, team, ref.project, context.id, repo.name, repo.id)
+        binding = Binding(match.name, workspace, team, ref.project, context.id, repo.name, repo.id, mapping)
         require(self._discover(repo, workspace, team, ref) == match, "Project link changed during bootstrap")
         require(context in self.linear.documents(ref.project), "Context changed before publication")
+        if prepare:
+            require(self.repository.read(repository) == repo, "Repository changed before preparation")
+            return PreparedConnection(binding, repo.revision, actor)
         commit = self.repository.publish(repo, binding.dump())
         verified = self.connect(repository, workspace, team)
         require(verified.binding == binding, "Published binding differs")
@@ -98,25 +167,35 @@ class Workflow:
         documents = self.linear.documents(binding.project_id)
         index = next((doc for doc in documents if doc.id == binding.context_document_id), None)
         require(index and index.content.splitlines()[:1] == [context_link(binding.repository_id, binding.ref)]
-                and f"https://github.com/{binding.repository}" in index.content.splitlines(),
+                and f"https://github.com/{binding.repository}" in repository_urls(index.content),
                 "Context changed")
         return {"connection": connection, "index": index,
                 "documents": [{"id": doc.id, "title": doc.title, "revision": doc.revision}
                               for doc in documents if doc != index],
                 "tasks": self.linear.tasks(binding.project_id)}
 
+    def _mapping(self, team, mapping):
+        mapping = validate_mapping(mapping)
+        states = self.linear.states(team)
+        require(set(mapping.values()) <= set(states), "Unknown or archived state", Failure.INVALID)
+        require(all(states[key].terminal == (label == "done") for label, key in mapping.items()),
+                "Only done may map to a completed state", Failure.INVALID)
+        return mapping
+
     def state_id(self, binding, logical, mapping):
-        states = self.linear.states(binding.team_id)
         require(logical in STATES, "Unknown logical state", Failure.INVALID)
+        if binding.workflow_states is not None:
+            require(mapping is None or mapping == binding.workflow_states,
+                    "Use the published workflow mapping; review changes separately")
+            mapping = binding.workflow_states
         if mapping is not None:
-            require(isinstance(mapping, dict) and all(isinstance(value, str) for value in mapping.values())
-                    and set(mapping) == set(STATES) and len(set(mapping.values())) == len(STATES)
-                    and set(mapping.values()) <= set(states), "Invalid workflow mapping", Failure.INVALID)
-            require(all(states[key].terminal == (label == "done") for label, key in mapping.items()),
-                    "Only done may map to a completed state", Failure.INVALID)
+            mapping = self._mapping(binding.team_id, mapping)
+            require(logical in mapping, "Workflow state not configured; record handoff without transition",
+                    Failure.UNSUPPORTED)
             return mapping[logical]
+        states = self.linear.states(binding.team_id)
         matches = [key for key, state in states.items() if state.name.casefold() == logical]
-        require(len(matches) == 1, "Specify the six native state IDs", Failure.AMBIGUOUS)
+        require(len(matches) == 1, "Specify native workflow state IDs", Failure.AMBIGUOUS)
         require(states[matches[0]].terminal == (logical == "done"), "Native state type mismatch")
         return matches[0]
 

@@ -41,12 +41,14 @@ def build():
         else:
             _, _, body = content.decode().split("---", 2)
             cloud[f"hpm/references/{skill.parent.name}.md"] = body.strip().encode()
-    for name in ("docs/protocol.md", "docs/providers.md", "examples/project.yaml",
-                 "templates/context.md", "templates/task.md", "templates/handoff.md"):
+    for name in ("docs/protocol.md", "docs/providers.md", "examples/project.yaml", "examples/project-v2.yaml",
+                 "templates/context.md", "templates/task.md", "templates/handoff.md",
+                 "templates/agent.md", "templates/rules.md", "docs/customization.md",
+                 "docs/adoption.md", "docs/design.md"):
         content = (ROOT / name).read_bytes()
         plugin[f"skills/hpm/references/{Path(name).name}"] = content
         cloud[f"hpm/references/{Path(name).name}"] = content
-    for source in [*sorted((ROOT / "core").glob("*.py")), ROOT / "requirements.txt"]:
+    for source in [*sorted((ROOT / "core").glob("*.py")), ROOT / "requirements.txt", ROOT / "templates/agent.md", ROOT / "templates/rules.md"]:
         plugin[f"skills/hpm/scripts/{source.relative_to(ROOT).as_posix()}"] = source.read_bytes()
     local = {f"plugins/hpm/{key}": value for key, value in plugin.items()}
     local[marketplace] = catalog

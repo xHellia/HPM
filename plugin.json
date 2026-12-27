@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hpm",
-  "version": "0.1.0-alpha.1",
-  "description": "Coordinate independent projects through native Linear tasks and GitHub bindings."
+  "version": "0.2.0-dev.1",
+  "description": "Agent-independent HPM workflows for native project context, tasks, governance and handoff."
 }

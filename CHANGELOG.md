@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add agent-neutral instruction templates and an offline preview/apply generator
+  that preserves project-specific instructions and detects managed-block drift.
+- Add an explicit read-only native-ID adoption audit, approval-gated Linear
+  backlink preparation and pending GitHub configuration for PR review.
+- Add schema 2 with a persisted workflow mapping, optional review/blocked and
+  reviewed mapping upgrades while retaining schema 1 support.
+- Recognize standalone Markdown repository links and reject incomplete project
+  team pagination.
+- Add optional connector-driven Figma workflow and a Linear-first documentation
+  policy; no native Figma adapter or Notion integration.
+- New behavior is development-only until real-client acceptance.
 - Adopt the MIT license for HPM and include the license in all future installation archives.
 
 ## [0.1.0-alpha.1](https://github.com/xHellia/HPM/releases/tag/v0.1.0-alpha.1) — 2026-12-27

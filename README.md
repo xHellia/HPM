@@ -6,6 +6,19 @@ An open, agent-agnostic protocol for persistent project context, shared task man
 
 HPM applies a workflow standard to independent projects. It does not own, register, host or control them. Removing HPM must not make project data inaccessible.
 
+## 0.2.0-dev.1 (unreleased)
+
+HPM remains an open, AI/platform-independent protocol. Native plugins distribute
+the same rules; they do not become the authoritative source or own project data.
+The development branch adds [generated agent instructions](docs/customization.md),
+[existing-project audit and PR preparation](docs/adoption.md), persisted state
+mapping, and an [optional Figma workflow](docs/design.md). Linear is the preferred
+shared knowledge and task provider; Notion is not a supported HPM provider.
+These features require a new live pilot before production migration.
+The earlier Sandbox reported a cloud-to-local implementation handoff and cloud
+verification; that does not establish native plugin activation, independent
+fresh-session recovery, reverse bootstrap or live adoption.
+
 ## HPM 0.1.0-alpha.1
 
 **Cloud ChatGPT and local Codex have yet to be verified working together through live Linear and GitHub services.** This prerelease is for controlled trials with new, disposable resources. The local Codex installation was tested. Cloud upload, connector permissions and cross-client handoff still require a live trial.
@@ -58,7 +71,10 @@ The suite uses synthetic API responses. The [audit](docs/audit.md) describes the
 - [Pilot installation and verification](docs/pilot.md)
 - [Provider contracts](docs/providers.md)
 - [Example project configuration](examples/project.yaml)
-- [Agent instructions](AGENTS.md)
+- [Agent instruction generation and customization](docs/customization.md)
+- [Existing-project adoption and PR preparation](docs/adoption.md)
+- [Optional design workflow](docs/design.md)
+- [HPM contributor instructions](AGENTS.md)
 
 ## Principles
 

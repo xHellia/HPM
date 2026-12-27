@@ -34,3 +34,24 @@ The automated suite exercises two independent Python clients against in-memory A
 Before rollout, run both initialization directions in separate disposable projects using actual cloud ChatGPT and local Codex. Verify the same GitHub repository ID, published revision, workspace, team, project and context IDs. Check task state, evidence and next action in a fresh session. Reconnect twice and count native resources. Verify a failed permission check and recovery after an interrupted bootstrap. Confirm removal leaves native data readable. Record evidence per client. See [pilot instructions](pilot.md).
 
 Live acceptance remains open. The pilot covers the shared profile only. Local-only visibility, provider migrations and optional design integration remain P1.
+
+## 0.2 development gates
+
+Implemented in the development branch (local/simulated checks, not live approval):
+- Deterministic generated agent entry points and project-owned rules scaffolding;
+  preview, checksummed managed sections, drift detection and repeat generation.
+- Explicit native-ID adoption audit/prepare and mapping-only upgrade path;
+  no GitHub writes on prepare. Existing schema-1 bindings remain readable.
+- Published schema-2 workflow maps with optional review/blocked states.
+- Connector-driven optional Figma workflow; no Figma adapter yet.
+- Linear remains the project knowledge/task source; Notion integration is out of scope.
+
+Before migration: exercise live project adoption including lost replies, PR
+publication with branch policy, generated instructions with real Codex and cloud
+ChatGPT in fresh contexts, and a design-linked task with actual Figma access.
+Verify cloud project instruction activation, both collaboration directions,
+native resource counts and reversible detachment. Check preservation of existing
+knowledge and specific CI, safety, acceptance and design rules. Local-only and
+other provider profiles, richer state transition policy and machine-readable
+design bindings are still planned. Retain native access without HPM. Publish
+only after recording actual evidence and owner approval.
