@@ -1,4 +1,4 @@
-# Illustrative configuration; schema and adapters are not implemented yet.
+# Replace all placeholders with verified native IDs before publishing .hpm/project.yaml.
 schema_version: 1
 protocol_version: "0.1"
 project:

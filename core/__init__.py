@@ -1,0 +1,1 @@
+"""HPM shared collaboration protocol."""

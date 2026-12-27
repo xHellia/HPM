@@ -1,4 +1,4 @@
-# HPM protocol — draft 0.1
+# HPM protocol — pilot 0.1
 
 ## Scope
 HPM is a portable standard, not a project registry or hosted service. Each project retains ownership of its data and native identifiers. No mandatory HPM server or database.
@@ -37,3 +37,10 @@ Version configuration and protocol separately. Audit before migrating; preserve 
 
 ## Client integration
 Shared skills define behavior; client-specific packaging and provider adapters expose capabilities. Cloud and local installation mechanisms must be verified independently. No assumption that a cloud client automatically reads local AGENTS.md.
+
+## Shared pilot profile
+Use schema 1 and protocol 0.1 in `.hpm/project.yaml` on the published GitHub default branch. The first profile binds Linear tasks and documents, GitHub repository and design none. Read the exact binding and backlink rules in `providers.md`. A missing published binding permits discovery only. A malformed binding, conflicting ID, inaccessible page or ambiguous match stops the operation.
+
+Bootstrap needs an explicitly selected workspace and team, authorization to create missing resources and publish, plus separate approval for public disclosure. The pilot creates an absent binding only. A changed binding requires review. A retry starts with fresh discovery and preserves all verified native records.
+
+Use the native issue as the work record and append evidence as an HPM handoff comment. Check ownership, state and revision before changes. An explicit acceptance decision is required to transition to done. Record only authorized decisions with rationale. Re-read the issue after appending evidence before transitioning its state.

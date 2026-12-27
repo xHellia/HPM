@@ -1,0 +1,196 @@
+"""Provider-neutral records and the closed schema for the first shared profile."""
+from dataclasses import asdict, dataclass
+from enum import Enum
+import re
+from typing import Protocol
+
+import yaml
+
+from .contracts import Candidate, ProjectRef
+
+
+class Failure(str, Enum):
+    UNAVAILABLE = "unavailable"
+    FORBIDDEN = "forbidden"
+    NOT_FOUND = "not_found"
+    AMBIGUOUS = "ambiguous"
+    CONFLICT = "conflict"
+    UNSUPPORTED = "unsupported"
+    INVALID = "invalid"
+    APPROVAL = "approval_required"
+
+
+class HPMError(Exception):
+    def __init__(self, kind: Failure, message: str):
+        super().__init__(message)
+        self.kind = kind
+
+
+def require(condition, message, kind=Failure.CONFLICT):
+    if not condition:
+        raise HPMError(kind, message)
+
+
+def identifier(value):
+    require(type(value) is str and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", value),
+            "Invalid native identifier", Failure.INVALID)
+    return value
+
+
+def repository_name(value):
+    require(type(value) is str and re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+", value)
+            and value.split("/")[-1] not in (".", ".."),
+            "Expected owner/repository", Failure.INVALID)
+    return value
+
+
+def project_name(value):
+    require(type(value) is str and value.strip() and len(value) <= 128 and value.isprintable(),
+            "Invalid project name", Failure.INVALID)
+    return value
+
+
+@dataclass(frozen=True)
+class Repository:
+    name: str
+    id: str
+    branch: str
+    revision: str
+    private: bool
+    writable: bool
+    config: bytes | None
+
+
+@dataclass(frozen=True)
+class Binding:
+    name: str
+    workspace_id: str
+    team_id: str
+    project_id: str
+    context_document_id: str
+    repository: str
+    repository_id: str
+
+    def __post_init__(self):
+        project_name(self.name)
+        repository_name(self.repository)
+        for key, value in asdict(self).items():
+            if key.endswith("_id"):
+                identifier(value)
+
+    @property
+    def ref(self):
+        return ProjectRef("linear", self.workspace_id, self.project_id)
+
+    def dump(self):
+        data = asdict(self)
+        config = {
+            "schema_version": 1,
+            "protocol_version": "0.1",
+            "project": {"name": data.pop("name")},
+            "providers": {"tasks": "linear", "documentation": "linear",
+                          "repository": "github", "design": "none"},
+            "connections": {
+                "github": {"repository": data.pop("repository"),
+                           "repository_id": data.pop("repository_id")},
+                "linear": data,
+            },
+        }
+        return yaml.safe_dump(config, sort_keys=False, allow_unicode=True).encode()
+
+    @classmethod
+    def load(cls, content):
+        require(len(content) <= 16384, "Configuration exceeds 16 KiB", Failure.INVALID)
+        try:
+            # BaseLoader keeps opaque IDs as strings, including numeric GitHub IDs.
+            root = yaml.compose(content, Loader=yaml.BaseLoader)
+            seen = set()
+
+            def parse(node, depth=0):
+                require(depth <= 5 and id(node) not in seen, "Invalid YAML structure", Failure.INVALID)
+                seen.add(id(node))
+                if isinstance(node, yaml.ScalarNode):
+                    return node.value
+                require(isinstance(node, yaml.MappingNode), "Expected mapping", Failure.INVALID)
+                values = {}
+                for key, value in node.value:
+                    key = parse(key, depth + 1)
+                    require(isinstance(key, str) and key not in values, "Invalid or duplicate key", Failure.INVALID)
+                    values[key] = parse(value, depth + 1)
+                return values
+
+            data = parse(root)
+            connections = data["connections"]
+            binding = cls(**data["project"], **connections["linear"], **connections["github"])
+            require(data == yaml.load(binding.dump(), Loader=yaml.BaseLoader),
+                    "Unsupported schema, provider profile or extra fields", Failure.UNSUPPORTED)
+            return binding
+        except (yaml.YAMLError, TypeError, KeyError, RecursionError, UnicodeError, ValueError):
+            raise HPMError(Failure.INVALID, "Invalid project configuration") from None
+
+
+@dataclass(frozen=True)
+class Document:
+    id: str
+    project_id: str
+    title: str
+    content: str
+    revision: str
+
+
+@dataclass(frozen=True)
+class TaskState:
+    name: str
+    terminal: bool
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    project_id: str
+    team_id: str
+    title: str
+    description: str
+    state_id: str
+    owner_id: str | None
+    revision: str
+
+
+@dataclass(frozen=True)
+class Handoff:
+    changes: str
+    tests: str
+    unrun: str
+    published: str
+    unpublished: str
+    blockers: str
+    next_action: str
+    acceptance: str
+
+    def render(self):
+        fields = asdict(self)
+        require(all(isinstance(v, str) and v.strip() for v in fields.values()),
+                "Complete every handoff field", Failure.INVALID)
+        return "## HPM handoff\n\n" + "\n\n".join(
+            f"**{key.replace('_', ' ').title()}**\n\n{value}" for key, value in fields.items())
+
+
+class RepositoryProvider(Protocol):
+    def read(self, name: str) -> Repository: ...
+    def publish(self, expected: Repository, config: bytes) -> str: ...
+
+
+class CollaborationProvider(Protocol):
+    def access(self, workspace: str, team: str) -> str: ...
+    def projects(self, workspace: str, team: str) -> list[Candidate]: ...
+    def create_project(self, workspace: str, team: str, repo: Repository, name: str) -> ProjectRef: ...
+    def documents(self, project: str) -> list[Document]: ...
+    def create_document(self, project: str, title: str, content: str) -> Document: ...
+    def update_document(self, expected: Document, content: str) -> Document: ...
+    def tasks(self, project: str) -> list[Task]: ...
+    def task(self, project: str, issue: str) -> Task: ...
+    def create_task(self, project: str, team: str, title: str, description: str, state: str) -> Task: ...
+    def update_task(self, expected: Task, state: str) -> Task: ...
+    def states(self, team: str) -> dict[str, TaskState]: ...
+    def handoffs(self, issue: str) -> list[dict]: ...
+    def append(self, expected: Task, evidence: Handoff) -> str: ...

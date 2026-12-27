@@ -1,0 +1,207 @@
+"""Linear GraphQL adapter. All query values are variables, never interpolated text."""
+from hashlib import sha256
+from uuid import UUID
+
+from .contracts import Candidate, ProjectRef
+from .http import request
+from .model import Document, Failure, Task, TaskState, identifier, require
+
+PROJECT = "id name description archivedAt teams(first: 50) { nodes { id } pageInfo { hasNextPage } }"
+DOCUMENT = "id project { id } title content updatedAt archivedAt"
+ISSUE = "id project { id } team { id } title description state { id } assignee { id } updatedAt archivedAt"
+COMMENT = "id body createdAt archivedAt"
+
+
+def resource_id(*parts):
+    # Linear accepts client-supplied UUIDs in v4 format. Stable IDs make lost replies retryable.
+    digest = sha256("\0".join(parts).encode()).digest()
+    return str(UUID(bytes=digest[:16], version=4))
+
+
+def document(row):
+    return Document(row["id"], row["project"]["id"], row["title"], row["content"] or "", row["updatedAt"])
+
+
+def task(row):
+    return Task(row["id"], row["project"]["id"], row["team"]["id"], row["title"],
+                row["description"] or "", row["state"]["id"], (row["assignee"] or {}).get("id"),
+                row["updatedAt"])
+
+
+class Linear:
+    def __init__(self, key, transport=request):
+        require(key, "Connect Linear", Failure.FORBIDDEN)
+        self.headers = {"Authorization": key}
+        self.transport = transport
+
+    def _query(self, query, **variables):
+        result = self.transport("https://api.linear.app/graphql", self.headers,
+                                {"query": query, "variables": variables}, "POST")
+        if result.get("errors"):
+            codes = {err.get("extensions", {}).get("code") for err in result["errors"]}
+            kind = Failure.FORBIDDEN if codes & {"FORBIDDEN", "UNAUTHENTICATED"} else Failure.UNAVAILABLE
+            require(False, "Linear operation failed. Check access and rediscover before retrying", kind)
+        require(result.get("data"), "Missing Linear data", Failure.UNAVAILABLE)
+        return result["data"]
+
+    def _pages(self, field, fields, *, parent=None, id=None):
+        args = "first: 50, after: $after, includeArchived: true"
+        selection = f"{field}({args}) {{ nodes {{ {fields} }} pageInfo {{ hasNextPage endCursor }} }}"
+        variables = {}
+        signature = "$after: String"
+        if parent:
+            signature += ", $id: String!"
+            selection = f"{parent}(id: $id) {{ id {selection} }}"
+            variables["id"] = identifier(id)
+        query = f"query({signature}) {{ {selection} }}"
+        seen = set()
+        cursors = set()
+        after = None
+        while True:
+            data = self._query(query, after=after, **variables)
+            if parent:
+                data = data[parent]
+                require(data and data["id"] == id, "Invalid Linear parent", Failure.NOT_FOUND)
+            page = data[field]
+            for row in page["nodes"]:
+                require(row["id"] not in seen, "Inconsistent pagination", Failure.UNAVAILABLE)
+                seen.add(row["id"])
+                yield row
+            info = page["pageInfo"]
+            if info["hasNextPage"] is False:
+                return
+            after = info["endCursor"]
+            require(after and after not in cursors, "Incomplete Linear pagination", Failure.UNAVAILABLE)
+            cursors.add(after)
+
+    def _write(self, entity, action, values, fields, id=None):
+        operation = entity + action
+        signature = f"$input: {entity.title()}{action}Input!"
+        arguments = "input: $input"
+        variables = {"input": values}
+        if id is not None:
+            signature += ", $id: String!"
+            arguments += ", id: $id"
+            variables["id"] = id
+        query = f"mutation({signature}) {{ {operation}({arguments}) {{ success {entity} {{ {fields} }} }} }}"
+        result = self._query(query, **variables)[operation]
+        require(result["success"] and result[entity], "Unconfirmed Linear mutation", Failure.UNAVAILABLE)
+        row = result[entity]
+        require(row["id"] == (id or values["id"]), "Unexpected Linear resource ID")
+        return row
+
+    def access(self, workspace, team):
+        data = self._query("""query($id: String!) {
+            organization { id } viewer { id active guest teams(first: 50) { nodes { id } pageInfo { hasNextPage } } }
+            team(id: $id) { id archivedAt }
+        }""", id=team)
+        viewer, selected = data["viewer"], data["team"]
+        require(data["organization"]["id"] == workspace and selected and selected["id"] == team,
+                "Wrong Linear workspace or team")
+        require(viewer["active"] and not viewer["guest"] and not selected["archivedAt"],
+                "Linear member access required", Failure.FORBIDDEN)
+        require(team in {item["id"] for item in viewer["teams"]["nodes"]},
+                "Verify Linear team membership", Failure.FORBIDDEN)
+        return identifier(viewer["id"])
+
+    def projects(self, workspace, team):
+        candidates = []
+        for row in self._pages("projects", PROJECT):
+            lines = (row["description"] or "").splitlines()
+            links = [line.removeprefix("HPM GitHub repository ID ") for line in lines
+                     if line.startswith("HPM GitHub repository ID ")]
+            require(len(links) <= 1, "Multiple repository links in a project", Failure.AMBIGUOUS)
+            urls = tuple(line for line in lines if line.startswith("https://github.com/"))
+            ref = ProjectRef("linear", workspace, identifier(row["id"]))
+            teams = row["teams"]
+            eligible = not row["archivedAt"] and team in {item["id"] for item in teams["nodes"]}
+            candidates.append(Candidate(ref, links[0] if links else None, eligible, row["name"], urls))
+        return candidates
+
+    def create_project(self, workspace, team, repo, name):
+        candidates = self.projects(workspace, team)
+        url = f"https://github.com/{repo.name}"
+        require(not any(item.name.casefold() == name.casefold() or item.repository_id == repo.id
+                        or any(link.casefold() == url.casefold() for link in item.repository_urls)
+                        for item in candidates), "Existing project name or link. Resolve before creating", Failure.AMBIGUOUS)
+        row = self._write("project", "Create", {
+            "id": resource_id("project", workspace, repo.id), "name": name, "teamIds": [team],
+            "description": f"HPM GitHub repository ID {repo.id}\n{url}",
+            "useDefaultTemplate": False,
+        }, PROJECT)
+        return ProjectRef("linear", workspace, row["id"])
+
+    def documents(self, project):
+        rows = self._pages("documents", DOCUMENT, parent="project", id=project)
+        documents = []
+        for row in rows:
+            require(row["project"]["id"] == project, "Unrelated project document")
+            if not row["archivedAt"]:
+                documents.append(document(row))
+        return documents
+
+    def create_document(self, project, title, content):
+        require(not any(doc.title.casefold() == title.casefold() for doc in self.documents(project)),
+                "Document already exists")
+        result = document(self._write("document", "Create", {
+            "id": resource_id("document", project, title.casefold()), "projectId": project,
+            "title": title, "content": content,
+        }, DOCUMENT))
+        require(result.project_id == project and result.title == title, "Unexpected document scope")
+        return result
+
+    def update_document(self, expected, content):
+        require(expected in self.documents(expected.project_id), "Document changed")
+        return document(self._write("document", "Update", {"content": content}, DOCUMENT, expected.id))
+
+    def tasks(self, project):
+        rows = self._pages("issues", ISSUE, parent="project", id=project)
+        result = []
+        for row in rows:
+            require(row["project"]["id"] == project, "Unrelated issue")
+            if not row["archivedAt"]:
+                result.append(task(row))
+        return result
+
+    def task(self, project, issue):
+        row = self._query(f"query($id: String!) {{ issue(id: $id) {{ {ISSUE} }} }}", id=issue)["issue"]
+        require(row and not row["archivedAt"] and row["project"] and row["project"]["id"] == project,
+                "Issue unavailable in this project", Failure.NOT_FOUND)
+        return task(row)
+
+    def states(self, team):
+        rows = self._pages("states", "id name type archivedAt", parent="team", id=team)
+        return {row["id"]: TaskState(row["name"], row["type"] == "completed")
+                for row in rows if not row["archivedAt"] and row["type"] in
+                ("triage", "backlog", "unstarted", "started", "completed")}
+
+    def create_task(self, project, team, title, description, state):
+        require(not any(item.title.casefold() == title.casefold() for item in self.tasks(project)),
+                "Task already exists")
+        result = task(self._write("issue", "Create", {
+            "id": resource_id("issue", project, title.casefold()), "projectId": project, "teamId": team,
+            "title": title, "description": description, "stateId": state, "useDefaultTemplate": False,
+        }, ISSUE))
+        require(result.project_id == project and result.team_id == team and result.state_id == state,
+                "Unexpected issue scope or state")
+        return result
+
+    def update_task(self, expected, state):
+        require(self.task(expected.project_id, expected.id) == expected, "Task changed")
+        result = task(self._write("issue", "Update", {"stateId": state}, ISSUE, expected.id))
+        require(result.project_id == expected.project_id and result.team_id == expected.team_id
+                and result.state_id == state, "Unexpected issue scope or state")
+        return result
+
+    def handoffs(self, issue):
+        rows = self._pages("comments", COMMENT, parent="issue", id=issue)
+        return sorted((row for row in rows if not row["archivedAt"] and row["body"].startswith("## HPM handoff")),
+                      key=lambda row: (row["createdAt"], row["id"]), reverse=True)
+
+    def append(self, expected, evidence):
+        body = evidence.render()
+        key = resource_id("handoff", expected.id, body)
+        if any(row["id"] == key for row in self.handoffs(expected.id)):
+            return key
+        require(self.task(expected.project_id, expected.id) == expected, "Task changed")
+        return self._write("comment", "Create", {"id": key, "issueId": expected.id, "body": body}, COMMENT)["id"]

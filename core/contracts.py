@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from enum import Enum
 
+
 class State(str, Enum):
     MATCH = "match"
     MISSING = "missing"
@@ -9,31 +10,47 @@ class State(str, Enum):
     CONFLICT = "conflict"
     UNAVAILABLE = "unavailable"
 
+
 @dataclass(frozen=True)
 class ProjectRef:
     provider: str
     workspace: str
     project: str
 
+
 @dataclass(frozen=True)
 class Candidate:
     ref: ProjectRef
     repository_id: str | None = None
+    eligible: bool = True
+    name: str = ""
+    repository_urls: tuple[str, ...] = ()
+
 
 @dataclass(frozen=True)
 class Resolution:
     state: State
     ref: ProjectRef | None = None
 
+
 def resolve(repository_id: str, candidates: list[Candidate],
             saved: ProjectRef | None = None, *, complete: bool = True) -> Resolution:
     """Only verified native IDs qualify; incomplete discovery never authorizes creation."""
-    if not complete or not repository_id:
+    if not complete or not isinstance(repository_id, str) or not repository_id.strip():
         return Resolution(State.UNAVAILABLE)
+    links = {}
+    for candidate in candidates:
+        ref = candidate.ref
+        if not all(isinstance(value, str) and value.strip() for value in (ref.provider, ref.workspace, ref.project)):
+            return Resolution(State.UNAVAILABLE)
+        if ref in links and links[ref] != candidate:
+            return Resolution(State.CONFLICT)
+        links[ref] = candidate
+        if candidate.repository_id == repository_id and not candidate.eligible:
+            return Resolution(State.CONFLICT)
     matches = {c.ref for c in candidates if c.repository_id == repository_id}
     if saved is not None:
-        records = [c for c in candidates if c.ref == saved]
-        if not records or any(c.repository_id != repository_id for c in records):
+        if saved not in links or links[saved].repository_id != repository_id:
             return Resolution(State.CONFLICT)
         if matches != {saved}:
             return Resolution(State.AMBIGUOUS)
@@ -42,5 +59,6 @@ def resolve(repository_id: str, candidates: list[Candidate],
         return Resolution(State.MATCH, next(iter(matches)))
     return Resolution(State.AMBIGUOUS if matches else State.MISSING)
 
+
 def may_create(result: Resolution, *, approved: bool, writable: bool) -> bool:
-    return result.state == State.MISSING and approved and writable
+    return result.state == State.MISSING and approved is True and writable is True

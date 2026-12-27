@@ -4,4 +4,4 @@ description: Review implementation evidence against task acceptance criteria and
 ---
 # Review
 
-Load the task and linked requirements. Inspect actual changes and evidence when available. Check each acceptance criterion, regressions and relevant architecture constraints. Distinguish verified, failed and unverified criteria. Record findings on the native task. Request fixes or acceptance as appropriate; only close when the project's acceptance policy and user authorization permit. Record reusable lessons in project documentation only when they change future behavior.
+Load hpm-context, the task and linked requirements. Inspect actual changes and evidence when available. Check each acceptance criterion, regressions and relevant architecture constraints. Distinguish verified, failed and unverified criteria. Record findings on the native task. Request fixes or acceptance as appropriate. Only close when the project's acceptance policy and user authorization permit. Recheck ownership and revision before the transition. Record reusable lessons in project documentation only when they change future behavior.

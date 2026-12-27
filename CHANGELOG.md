@@ -1,0 +1,24 @@
+# Changelog
+
+## [0.1.0-alpha.1](https://github.com/xHellia/HPM/releases/tag/v0.1.0-alpha.1) — 2026-12-27
+
+First pilot prerelease. **Joint operation of cloud ChatGPT and local Codex through live Linear and GitHub remains unverified.**
+
+### Added
+
+- Strict schema 1 for protocol 0.1 and the Linear + GitHub provider profile.
+- GitHub REST and Linear GraphQL adapters with typed failures, paginated discovery and native ID checks.
+- Resumable, approval-gated bootstrap with separate public disclosure approval and readback of both providers.
+- A Python CLI for context recovery, task planning, decisions, state changes and handoff evidence.
+- A local Codex marketplace, a portable plugin and a standalone ChatGPT skill. The build produces three ZIP archives.
+- A pilot guide, technical audit and tests for interrupted writes, ownership, stale revisions and cross-session recovery.
+
+### Fixed
+
+- Contradictory identity records now stop discovery. A name or repository URL alone cannot authorize adoption.
+- State mapping cannot bypass acceptance by assigning a completed Linear state to another logical state.
+- Packaged skills now include their protocol, templates and supporting workflow references.
+
+### Verification and limitations
+
+The 22 tests passed on Python 3.12 and 3.15 using simulated API responses. The local Codex plugin was installed and enabled in an isolated profile. The cloud skill passed local validation. Live connector access, cloud installation and the two-way acceptance run are pending. The pilot supports a single writer and a writable GitHub default branch. See the [pilot guide](docs/pilot.md).

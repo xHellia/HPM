@@ -1,0 +1,10 @@
+{
+  "name": "hpm-pilot",
+  "interface": {"displayName": "HPM Pilot"},
+  "plugins": [{
+    "name": "hpm",
+    "source": {"source": "local", "path": "./plugins/hpm"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

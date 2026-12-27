@@ -26,3 +26,11 @@ Third-party providers and clients, extension contracts.
 - Local-only mode explicitly reports that remote agents cannot see unpublished data.
 
 No scenario is considered passed until actually exercised.
+
+## Pilot 0.1.0 acceptance
+
+The automated suite exercises two independent Python clients against in-memory API responses. It covers discovery, repeated connection, partial reads, missing approval, duplicate links, public disclosure, lost replies after each bootstrap write, stale revisions, ownership, decision updates and handoff recovery. The original resolver tests remain in place.
+
+Before rollout, run both initialization directions in separate disposable projects using actual cloud ChatGPT and local Codex. Verify the same GitHub repository ID, published revision, workspace, team, project and context IDs. Check task state, evidence and next action in a fresh session. Reconnect twice and count native resources. Verify a failed permission check and recovery after an interrupted bootstrap. Confirm removal leaves native data readable. Record evidence per client. See [pilot instructions](pilot.md).
+
+Live acceptance remains open. The pilot covers the shared profile only. Local-only visibility, provider migrations and optional design integration remain P1.
