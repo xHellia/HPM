@@ -1,0 +1,27 @@
+# Proposed schema 2; replace every value with verified native IDs before publication.
+schema_version: 2
+protocol_version: "0.2"
+project:
+  name: Example Project
+providers:
+  tasks: linear
+  documentation: linear
+  repository: github
+  design: none
+connections:
+  github:
+    repository: owner/repository
+    repository_id: "REPOSITORY_ID"
+  linear:
+    workspace_id: WORKSPACE_ID
+    team_id: TEAM_ID
+    project_id: PROJECT_ID
+    context_document_id: DOCUMENT_ID
+workflow_states:
+  backlog: BACKLOG_ID
+  ready: TODO_ID
+  in progress: IN_PROGRESS_ID
+  review: REVIEW_ID
+  done: DONE_ID
+# Review and blocked may be omitted, not aliased to another state.
+# Confirm visibility and approval before publishing native IDs.

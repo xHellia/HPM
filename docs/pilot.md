@@ -1,10 +1,14 @@
-# HPM 0.1.0 pilot
+# HPM cross-client verification guide (0.1 and 0.2)
+
+The original 0.1 commands below remain applicable to schema-1 bindings. For
+0.2 migration, generated instructions, persisted states and native packaging,
+use the 0.2 section at the end of this document.
 
 Use a fresh private GitHub repository with an initial commit and a disposable Linear workspace and team. Verify both clients have access to the same resources. Keep the pilot free of production data. Run one writer at a time.
 
 ## Build and install
 
-Run `python tools/package.py` in the HPM source directory. The archives in `dist/` use an explicit file list. The portable plugin has a root manifest and six skills. The local catalog includes the same plugin and a marketplace entry. The standalone cloud skill bundles the shared workflows, templates and provider rules without the Python CLI.
+Run `python tools/package.py` in the HPM source directory. The archives in `dist/` use an explicit file list. The portable plugin has a root manifest and seven skills. The local catalog includes the same plugin and a marketplace entry. The standalone cloud skill bundles the shared workflows, templates and provider rules without the Python CLI.
 
 ### Local Codex
 
@@ -79,3 +83,27 @@ For teams with different state names pass `--mapping` to plan and transition as 
 - [Linear SDK schema](https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql)
 - [GitHub repository metadata](https://docs.github.com/en/rest/repos/repos#get-a-repository)
 - [GitHub contents API](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+## HPM 0.2
+
+Build all four archives with `python tools/package.py`. The native account
+plugin includes the same seven skills and account-specific app bindings; the
+portable and standalone distributions remain independent. Installing a plugin
+is not automatic activation of project instructions.
+
+For an existing schema-1 sandbox, verify the published binding and native
+state IDs first, review a schema-2 mapping, and run `connect --prepare --approve
+--mapping ...` with actual IDs. Prepare and publish the proposed YAML and
+generated entry points together through the project's approved PR workflow.
+See [adoption](adoption.md) and [customization](customization.md). Review and
+blocked may be omitted if unavailable. Re-read the post-merge configuration,
+check context IDs and resource counts, and verify fresh client recovery.
+
+A controlled private trial exercised this upgrade, preserved native records,
+and recovered the upgraded binding in both fresh local and new cloud sessions.
+Both clients verified the artifact and instructions; the local CLI preview
+reported zero changes. Owner acceptance was recorded. Strict cloud memory
+isolation and application of the cloud entry point through host settings were
+not certified. Unbound adoption, reverse bootstrap, live interrupted writes,
+design-task verification and detachment remain open. See [the roadmap](roadmap.md)
+and require project-specific audit and acceptance before migration.

@@ -8,6 +8,9 @@ import yaml
 
 from .contracts import Candidate, ProjectRef
 
+STATES = ("backlog", "ready", "in progress", "review", "done", "blocked")
+REQUIRED_STATES = frozenset(("backlog", "ready", "in progress", "done"))
+
 
 class Failure(str, Enum):
     UNAVAILABLE = "unavailable"
@@ -50,6 +53,16 @@ def project_name(value):
     return value
 
 
+def validate_mapping(mapping):
+    require(type(mapping) is dict and REQUIRED_STATES <= set(mapping) <= set(STATES),
+            "Mapping must include backlog, ready, in progress and done", Failure.INVALID)
+    for native in mapping.values():
+        identifier(native)
+    require(len(set(mapping.values())) == len(mapping),
+            "Logical states must map to distinct native IDs", Failure.INVALID)
+    return dict(mapping)
+
+
 @dataclass(frozen=True)
 class Repository:
     name: str
@@ -70,6 +83,7 @@ class Binding:
     context_document_id: str
     repository: str
     repository_id: str
+    workflow_states: dict[str, str] | None = None
 
     def __post_init__(self):
         project_name(self.name)
@@ -77,6 +91,8 @@ class Binding:
         for key, value in asdict(self).items():
             if key.endswith("_id"):
                 identifier(value)
+        if self.workflow_states is not None:
+            object.__setattr__(self, "workflow_states", validate_mapping(self.workflow_states))
 
     @property
     def ref(self):
@@ -84,9 +100,10 @@ class Binding:
 
     def dump(self):
         data = asdict(self)
+        mapping = data.pop("workflow_states")
         config = {
-            "schema_version": 1,
-            "protocol_version": "0.1",
+            "schema_version": 2 if mapping is not None else 1,
+            "protocol_version": "0.2" if mapping is not None else "0.1",
             "project": {"name": data.pop("name")},
             "providers": {"tasks": "linear", "documentation": "linear",
                           "repository": "github", "design": "none"},
@@ -96,6 +113,8 @@ class Binding:
                 "linear": data,
             },
         }
+        if mapping is not None:
+            config["workflow_states"] = mapping
         return yaml.safe_dump(config, sort_keys=False, allow_unicode=True).encode()
 
     @classmethod
@@ -121,7 +140,8 @@ class Binding:
 
             data = parse(root)
             connections = data["connections"]
-            binding = cls(**data["project"], **connections["linear"], **connections["github"])
+            binding = cls(**data["project"], **connections["linear"], **connections["github"],
+                          workflow_states=data.get("workflow_states"))
             require(data == yaml.load(binding.dump(), Loader=yaml.BaseLoader),
                     "Unsupported schema, provider profile or extra fields", Failure.UNSUPPORTED)
             return binding
@@ -184,6 +204,7 @@ class CollaborationProvider(Protocol):
     def access(self, workspace: str, team: str) -> str: ...
     def projects(self, workspace: str, team: str) -> list[Candidate]: ...
     def create_project(self, workspace: str, team: str, repo: Repository, name: str) -> ProjectRef: ...
+    def adopt_project(self, workspace: str, team: str, repo: Repository, expected: Candidate) -> ProjectRef: ...
     def documents(self, project: str) -> list[Document]: ...
     def create_document(self, project: str, title: str, content: str) -> Document: ...
     def update_document(self, expected: Document, content: str) -> Document: ...

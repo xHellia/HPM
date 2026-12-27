@@ -9,7 +9,8 @@ import sys
 from .github import GitHub, remote_name
 from .linear import Linear
 from .model import Failure, Handoff, HPMError, identifier, require
-from .workflow import STATES, Workflow
+from .workflow import PreparedConnection, STATES, Workflow
+from . import instructions
 
 
 def parser():
@@ -22,6 +23,18 @@ def parser():
     connect.add_argument("--name")
     connect.add_argument("--approve", action="store_true", help="authorize Linear creation and GitHub publication")
     connect.add_argument("--approve-public", action="store_true", help="authorize disclosure of Linear IDs")
+    connect.add_argument("--prepare", action="store_true", help="prepare binding for review/PR; do not publish")
+    connect.add_argument("--adopt-project", help="explicit existing Linear project ID (requires --prepare)")
+    connect.add_argument("--mapping", help="JSON object: native workflow IDs")
+    audit = commands.add_parser("audit-existing", help="read-only inventory of an explicitly selected project")
+    for key in ("workspace", "team", "project"):
+        audit.add_argument("--" + key, required=True)
+    generate = commands.add_parser("instructions", help="preview or generate project-owned agent entry points")
+    generate.add_argument("--project-dir", required=True)
+    generate.add_argument("--client", choices=instructions.TARGETS, action="append")
+    generate.add_argument("--binding-stdin", action="store_true", help="read proposed YAML for an absent binding")
+    generate.add_argument("--diff", action="store_true", help="include full local instruction diff")
+    generate.add_argument("--write", action="store_true", help="apply the previewed local files")
     commands.add_parser("context")
     commands.add_parser("states")
     commands.add_parser("document").add_argument("id")
@@ -37,7 +50,7 @@ def parser():
         if action != "plan":
             command.add_argument("--revision", required=action != "decision")
         if action in ("plan", "transition"):
-            command.add_argument("--mapping", help="JSON object mapping six logical states to native IDs")
+            command.add_argument("--mapping", help="JSON object mapping logical states to native IDs")
         if action == "transition":
             command.add_argument("state", choices=STATES)
             command.add_argument("--accepted", action="store_true")
@@ -50,11 +63,26 @@ def origin():
     return remote_name(result.stdout.strip())
 
 
-def execute(args, workflow):
+def execute(args, workflow=None):
+    if args.command == "instructions":
+        content = sys.stdin.buffer.read(16385) if args.binding_stdin else None
+        changes = instructions.plan(args.project_dir, args.client or instructions.DEFAULT_TARGETS,
+                                    binding_content=content)
+        if args.write:
+            instructions.apply(args.project_dir, changes)
+        return {"applied_locally": args.write, "changes": [
+            {**change.summary(), **({"diff": change.diff()} if args.diff else {})} for change in changes]}
     repo = args.repo or origin()
     if args.command == "connect":
-        return workflow.connect(repo, args.workspace, args.team, name=args.name, approved=args.approve,
-                                public_approved=args.approve_public)
+        result = workflow.connect(repo, args.workspace, args.team, name=args.name, approved=args.approve,
+                                  public_approved=args.approve_public, prepare=args.prepare,
+                                  adopt_project=args.adopt_project,
+                                  mapping=json.loads(args.mapping) if args.mapping else None)
+        if isinstance(result, PreparedConnection):
+            return {**asdict(result), "config_yaml": result.config.decode("utf-8")}
+        return result
+    if args.command == "audit-existing":
+        return workflow.audit_existing(repo, args.workspace, args.team, args.project)
     if args.command == "context":
         return workflow.context(repo)
     if args.command in ("states", "task", "document"):
@@ -83,7 +111,8 @@ def execute(args, workflow):
 def main():
     args = parser().parse_args()
     try:
-        workflow = Workflow(GitHub(os.environ.get("GITHUB_TOKEN")), Linear(os.environ.get("LINEAR_API_KEY")))
+        workflow = None if args.command == "instructions" else Workflow(
+            GitHub(os.environ.get("GITHUB_TOKEN")), Linear(os.environ.get("LINEAR_API_KEY")))
         result = execute(args, workflow)
         print(json.dumps(result, default=asdict, indent=2))
         return 0

@@ -1,0 +1,67 @@
+"""Check all four distributable HPM packages without touching a real account."""
+import json
+from pathlib import Path, PurePosixPath
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from tools import package
+
+
+class DistributionTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.dist = Path(directory.name)
+        with patch.object(package, "DIST", self.dist):
+            package.build()
+
+    def test_archives_are_complete_and_reproducible(self):
+        expected = {
+            "hpm-plugin.zip", "hpm-codex.zip", "hpm-chatgpt.zip",
+            "hpm-native-chatgpt.zip",
+        }
+        self.assertEqual({p.name for p in self.dist.iterdir()}, expected)
+        first = {p.name: p.read_bytes() for p in self.dist.iterdir()}
+        with patch.object(package, "DIST", self.dist):
+            package.build()
+        self.assertEqual(first, {p.name: p.read_bytes() for p in self.dist.iterdir()})
+        for name in expected:
+            with self.subTest(archive=name), ZipFile(self.dist / name) as bundle:
+                self.assertIsNone(bundle.testzip())
+                names = bundle.namelist()
+                self.assertEqual(len(names), len(set(names)))
+                for path in names:
+                    self.assertFalse(PurePosixPath(path).is_absolute())
+                    self.assertNotIn("..", PurePosixPath(path).parts)
+                    self.assertNotIn("__pycache__", PurePosixPath(path).parts)
+
+    def test_client_packages_share_version_and_contracts(self):
+        root = package.ROOT
+        manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+        with (
+            ZipFile(self.dist / "hpm-plugin.zip") as portable,
+            ZipFile(self.dist / "hpm-codex.zip") as codex,
+            ZipFile(self.dist / "hpm-chatgpt.zip") as cloud,
+            ZipFile(self.dist / "hpm-native-chatgpt.zip") as native,
+        ):
+            self.assertEqual(json.loads(portable.read("plugin.json")), manifest)
+            self.assertEqual(json.loads(native.read("plugin.json"))["version"], manifest["version"])
+            for name in portable.namelist():
+                self.assertEqual(portable.read(name), codex.read("plugins/hpm/" + name))
+            self.assertEqual(
+                sorted(n for n in portable.namelist() if n.endswith("/SKILL.md")),
+                sorted(n for n in native.namelist() if n.endswith("/SKILL.md")),
+            )
+            self.assertEqual(len([n for n in native.namelist() if n.endswith("/SKILL.md")]), 7)
+            for name in portable.namelist():
+                if name.startswith("skills/hpm/references/"):
+                    self.assertEqual(portable.read(name), cloud.read(name.replace("skills/hpm/", "hpm/")))
+                    self.assertEqual(portable.read(name), native.read(name))
+            self.assertEqual(portable.read("LICENSE"), cloud.read("hpm/LICENSE"))
+            self.assertEqual(portable.read("LICENSE"), native.read("LICENSE"))
+            self.assertNotIn(".app.json", portable.namelist())
+            self.assertIn(".app.json", native.namelist())
+            self.assertIn("skills/hpm/scripts/core/__main__.py", portable.namelist())
+            self.assertFalse(any(n.startswith("skills/hpm/scripts/") for n in native.namelist()))

@@ -8,6 +8,19 @@ Follow the Connect section of the HPM protocol and the provider rules in the coo
 
 Default to Linear tasks and documents plus GitHub repository when available. Do not silently switch to local storage. Local-only is an explicit choice and does not imply cloud visibility.
 
-Use the packaged `project.yaml` and `context.md` templates. Preserve existing instructions. Never publish private metadata without approval. Re-read native identifiers and links after writing; distinguish local changes from published changes. If interrupted, rediscover existing resources and resume. Report actual bindings and unresolved steps.
+Use the packaged `project.yaml`, `context.md`, `agent.md` and `rules.md` templates. Follow the customization contract to generate AGENTS.md and the cloud entry point as part of setup; never assume a plugin installation activates project instructions. Preserve existing instructions. Never publish private metadata without approval. Re-read native identifiers and links after writing; distinguish local changes from published changes. If interrupted, rediscover existing resources and resume. Report actual bindings and unresolved steps.
 
-Start with read-only `connect`. Require explicit authorization for a new project, workspace, team, name and default-branch publication. Stop on an existing unlinked project of the same name, incomplete discovery, missing access, an invalid configuration or a conflicting backlink. Never repair an existing binding automatically.
+Start with read-only discovery. Require explicit authorization of native IDs,
+scope and publication. For an existing unbound project use the adoption
+workflow in `references/adoption.md`: audit read-only, confirm the exact
+native project ID, preserve its description and records, and prepare binding
+and agent instructions for approved branch/PR publication. Do not adopt by
+name. For new projects prefer `connect --prepare --approve` and publish the binding
+and generated instructions together according to the branch/PR policy. A pending configuration is not a verified connection.
+Persist explicit workflow mapping if names differ; review/blocked may remain
+unmapped. Stop on incomplete discovery, missing access, invalid configuration
+or conflicting backlink. Never repair an existing binding automatically.
+
+After publication verify the native IDs and generated files. Apply the cloud
+entry point through supported project settings; report pending activation if
+the host cannot apply it. Do not introduce Notion or a duplicate knowledge store.

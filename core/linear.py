@@ -2,7 +2,7 @@
 from hashlib import sha256
 from uuid import UUID
 
-from .contracts import Candidate, ProjectRef
+from .contracts import Candidate, ProjectRef, repository_urls
 from .http import request
 from .model import Document, Failure, Task, TaskState, identifier, require
 
@@ -10,7 +10,6 @@ PROJECT = "id name description archivedAt teams(first: 50) { nodes { id } pageIn
 DOCUMENT = "id project { id } title content updatedAt archivedAt"
 ISSUE = "id project { id } team { id } title description state { id } assignee { id } updatedAt archivedAt"
 COMMENT = "id body createdAt archivedAt"
-
 
 def resource_id(*parts):
     # Linear accepts client-supplied UUIDs in v4 format. Stable IDs make lost replies retryable.
@@ -111,11 +110,14 @@ class Linear:
             links = [line.removeprefix("HPM GitHub repository ID ") for line in lines
                      if line.startswith("HPM GitHub repository ID ")]
             require(len(links) <= 1, "Multiple repository links in a project", Failure.AMBIGUOUS)
-            urls = tuple(line for line in lines if line.startswith("https://github.com/"))
+            urls = repository_urls(row["description"] or "")
             ref = ProjectRef("linear", workspace, identifier(row["id"]))
             teams = row["teams"]
+            require(teams.get("pageInfo", {}).get("hasNextPage") is False,
+                    "Incomplete project team membership", Failure.UNAVAILABLE)
             eligible = not row["archivedAt"] and team in {item["id"] for item in teams["nodes"]}
-            candidates.append(Candidate(ref, links[0] if links else None, eligible, row["name"], urls))
+            candidates.append(Candidate(ref, links[0] if links else None, eligible, row["name"], urls,
+                                        row["description"] or ""))
         return candidates
 
     def create_project(self, workspace, team, repo, name):
@@ -130,6 +132,22 @@ class Linear:
             "useDefaultTemplate": False,
         }, PROJECT)
         return ProjectRef("linear", workspace, row["id"])
+
+    def adopt_project(self, workspace, team, repo, expected):
+        require(expected.eligible and expected.ref.workspace == workspace and expected.repository_id is None,
+                "Only explicitly selected unbound projects may be adopted")
+        current = self.projects(workspace, team)
+        require(expected in current, "Project description or scope changed")
+        url = f"https://github.com/{repo.name}"
+        require(not any(item.ref != expected.ref and (item.repository_id == repo.id
+                     or any(link.casefold() == url.casefold() for link in item.repository_urls))
+                     for item in current), "Another project links to the repository")
+        # Append, never replace existing user text semantically. Linear may normalize Markdown.
+        description = expected.description
+        separator = "\n\n" if description else ""
+        description += separator + f"HPM GitHub repository ID {repo.id}\n{url}"
+        self._write("project", "Update", {"description": description}, PROJECT, expected.ref.project)
+        return expected.ref
 
     def documents(self, project):
         rows = self._pages("documents", DOCUMENT, parent="project", id=project)

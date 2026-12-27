@@ -110,8 +110,10 @@ class Providers:
             assert key not in records
             row = records[key] = {"id": key, "updatedAt": "r", "archivedAt": None}
         if entity == "project":
-            row.update(name=values["name"], description=values["description"],
-                       teams={"nodes": [{"id": "t"}], "pageInfo": {"hasNextPage": False}})
+            if "name" in values:
+                row.update(name=values["name"], teams={"nodes": [{"id": "t"}],
+                                                      "pageInfo": {"hasNextPage": False}})
+            row["description"] = values["description"]
         elif entity == "comment":
             row.update(body=values["body"], issue={"id": values["issueId"]}, createdAt="2026-01-01")
         elif entity == "document":
@@ -258,7 +260,7 @@ class Pilot(unittest.TestCase):
 
     def test_unlinked_project_is_not_adopted_by_name(self):
         self.api.projects["other"] = {"id": "other", "name": "Example", "description": "",
-                                      "teams": {"nodes": [{"id": "t"}]}, "archivedAt": None}
+                                      "teams": {"nodes": [{"id": "t"}], "pageInfo": {"hasNextPage": False}}, "archivedAt": None}
         with self.assertRaises(HPMError) as error:
             self.bootstrap()
         self.assertEqual(error.exception.kind, Failure.AMBIGUOUS)
@@ -266,7 +268,7 @@ class Pilot(unittest.TestCase):
 
     def test_url_without_native_id_prevents_duplicate(self):
         self.api.projects["other"] = {"id": "other", "name": "Different", "description": "https://github.com/" + REPO,
-                                      "teams": {"nodes": [{"id": "t"}]}, "archivedAt": None}
+                                      "teams": {"nodes": [{"id": "t"}], "pageInfo": {"hasNextPage": False}}, "archivedAt": None}
         with self.assertRaises(HPMError) as error:
             self.bootstrap()
         self.assertEqual(error.exception.kind, Failure.CONFLICT)

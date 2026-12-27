@@ -34,3 +34,43 @@ The automated suite exercises two independent Python clients against in-memory A
 Before rollout, run both initialization directions in separate disposable projects using actual cloud ChatGPT and local Codex. Verify the same GitHub repository ID, published revision, workspace, team, project and context IDs. Check task state, evidence and next action in a fresh session. Reconnect twice and count native resources. Verify a failed permission check and recovery after an interrupted bootstrap. Confirm removal leaves native data readable. Record evidence per client. See [pilot instructions](pilot.md).
 
 Live acceptance remains open. The pilot covers the shared profile only. Local-only visibility, provider migrations and optional design integration remain P1.
+
+## HPM 0.2 capabilities
+
+Implemented in HPM 0.2 (see recorded verification scope below):
+- Deterministic generated agent entry points and project-owned rules scaffolding;
+  preview, checksummed managed sections, drift detection and repeat generation.
+- Explicit native-ID adoption audit/prepare and mapping-only upgrade path;
+  no GitHub writes on prepare. Existing schema-1 bindings remain readable.
+- Published schema-2 workflow maps with optional review/blocked states.
+- Connector-driven optional Figma workflow; no Figma adapter yet.
+- Linear remains the project knowledge/task source; Notion integration is out of scope.
+
+## HPM 0.2 verification status
+
+Accepted functional cross-client recovery (owner-approved):
+- The controlled private artifact received owner acceptance after cloud-to-local
+  handoff, local implementation and cloud verification.
+- An existing private schema-1 project was upgraded to schema 2 through a PR.
+  Native IDs, task history and documents were preserved; two subsequent readbacks
+  returned unchanged resource counts.
+- A fresh local Codex session independently recovered context and decisions.
+  Local process provisioning failed in that session; the invoking local session
+  passed the artifact test, and the instruction generator reported zero changes.
+- A new cloud ChatGPT session recovered the same published context, instructions,
+  accepted work and local handoff directly from GitHub and Linear; the artifact
+  test passed in cloud execution. Prior conversation summary was available,
+  so strict memory-disabled cloud isolation is not certified.
+- The owner accepted the results and authorized HPM 0.2.
+
+Remaining distinct verification scenarios (not passed by this release):
+- Actual application of cloud project instructions through host settings.
+- Strict isolation from prior cloud chat memory.
+- Adoption of an unbound project and actual Linear mutation permissions, protected
+  branch enforcement, reverse bootstrap and interrupted live writes.
+- Figma real-task acceptance, migration fidelity and reversible detachment.
+
+Audit each existing project read-only before owner-approved adoption. Preserve
+native data, project-specific CI, safety, acceptance and design rules, and verify
+the actual pilot/migration before wider rollout. Local-only and other provider
+profiles, richer state policy and machine-readable design bindings remain planned.
