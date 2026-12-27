@@ -3,7 +3,7 @@
 Reviewed 2026-12-27, upstream main (not pinned to a release).
 Sources: [license](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/LICENSE), [coordinator](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/skills/core-tools/bmad/SKILL.md), [customization](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/skills/core-tools/bmad-customize/SKILL.md), [developer](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/skills/method/bmad-agent-dev/SKILL.md), [ticket rules](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/tools/ticket-tree-rules.md), [architecture skill](https://github.com/bmad-code-org/bmad-plugins/blob/main/plugins/method/skills/bmad-architecture/SKILL.md).
 
-Upstream uses MIT with copyright BMad Code, LLC and separate trademark notice. HPM implements independently worded workflows inspired by these mechanisms; no upstream source files or scripts are vendored. If code is copied later, preserve required notices and record exact revision. HPM license remains a maintainer decision.
+Upstream uses MIT with copyright BMad Code, LLC and separate trademark notice. HPM implements independently worded workflows inspired by these mechanisms; no upstream source files or scripts are vendored. If code is copied later, preserve required notices and record exact revision. The maintainer subsequently approved the [MIT license](../LICENSE) for HPM.
 
 ## Adoption
 - Coordinator dispatches by intent and actual capabilities, not fixed personas.

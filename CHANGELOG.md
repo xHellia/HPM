@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adopt the MIT license for HPM and include the license in all future installation archives.
+
 ## [0.1.0-alpha.1](https://github.com/xHellia/HPM/releases/tag/v0.1.0-alpha.1) — 2026-12-27
 
 First pilot prerelease. **Joint operation of cloud ChatGPT and local Codex through live Linear and GitHub remains unverified.**

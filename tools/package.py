@@ -29,7 +29,9 @@ def build():
     if entry["name"] != manifest["name"] or entry["source"]["path"] != "./plugins/hpm":
         raise ValueError("Marketplace entry does not match the plugin")
     plugin = {"plugin.json": (ROOT / "plugin.json").read_bytes()}
-    cloud = {}
+    license_text = (ROOT / "LICENSE").read_bytes()
+    plugin["LICENSE"] = license_text
+    cloud = {"hpm/LICENSE": license_text}
     for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
         path = skill.relative_to(ROOT).as_posix()
         content = skill.read_bytes()

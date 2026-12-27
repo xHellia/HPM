@@ -25,4 +25,4 @@ Baseline commit `4ecfb5931eb048abb9f5b060976f7926d41c529f`. The six existing res
 
 Ready for a controlled trial in disposable resources. The live acceptance scenarios in [pilot.md](pilot.md) remain open. GitHub writes require a writable default branch. Linear membership alone does not prove token write permissions. Native visibility can hide resources. Linear updates use read-before-write checks and GitHub creation is conditional on absence. Concurrent writers can still race. Serialize bootstrap and review uncertain responses before retrying.
 
-The first profile uses Linear and GitHub with no design provider. Local-only operation, migrations and additional profiles remain outside this release. License selection is pending. See [provider rules](providers.md) and [acceptance criteria](roadmap.md).
+The first profile uses Linear and GitHub with no design provider. Local-only operation, migrations and additional profiles remain outside this release. The maintainer subsequently approved the [MIT license](../LICENSE). See [provider rules](providers.md) and [acceptance criteria](roadmap.md).

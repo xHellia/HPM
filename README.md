@@ -71,4 +71,4 @@ The suite uses synthetic API responses. The [audit](docs/audit.md) describes the
 
 ## License
 
-License selection is pending maintainer approval. Public visibility alone does not grant an open-source license.
+HPM is licensed under the [MIT License](LICENSE).
