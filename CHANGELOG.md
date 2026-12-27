@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add Linux/Windows CI verification and deterministic archive/contract tests for
+  all four distributions.
+- Record a controlled schema-1 to schema-2 PR upgrade and repeated cloud
+  readback without duplicate resources; remaining live release gates are open.
+
 - Add agent-neutral instruction templates and an offline preview/apply generator
   that preserves project-specific instructions and detects managed-block drift.
 - Add an explicit read-only native-ID adoption audit, approval-gated Linear

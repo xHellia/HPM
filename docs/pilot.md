@@ -1,4 +1,8 @@
-# HPM 0.1.0 pilot
+# HPM pilot (0.1 and 0.2 development)
+
+The original 0.1 commands below remain applicable to schema-1 bindings. For
+0.2 migration, generated instructions, persisted states and native packaging,
+use the development addendum at the end of this document.
 
 Use a fresh private GitHub repository with an initial commit and a disposable Linear workspace and team. Verify both clients have access to the same resources. Keep the pilot free of production data. Run one writer at a time.
 
@@ -79,3 +83,24 @@ For teams with different state names pass `--mapping` to plan and transition as 
 - [Linear SDK schema](https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql)
 - [GitHub repository metadata](https://docs.github.com/en/rest/repos/repos#get-a-repository)
 - [GitHub contents API](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
+
+## 0.2 development addendum
+
+Build all four archives with `python tools/package.py`. The native account
+plugin includes the same seven skills and account-specific app bindings; the
+portable and standalone distributions remain independent. Installing a plugin
+is not automatic activation of project instructions.
+
+For an existing schema-1 sandbox, verify the published binding and native
+state IDs first, review a schema-2 mapping, and run `connect --prepare --approve
+--mapping ...` with actual IDs. Prepare and publish the proposed YAML and
+generated entry points together through the project's approved PR workflow.
+See [adoption](adoption.md) and [customization](customization.md). Review and
+blocked may be omitted if unavailable. Re-read the post-merge configuration,
+check context IDs and resource counts, and verify fresh client recovery.
+
+A private, already-connected pilot has exercised this upgrade, preserved the
+existing records, and passed two repeated cloud readbacks. That is not a live
+adoption of an unbound project, reverse bootstrap, or proof that a fresh local
+client loaded the generated entry point. Check the remaining live scenarios
+in [the roadmap](roadmap.md) before production rollout.

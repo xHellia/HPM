@@ -55,3 +55,15 @@ knowledge and specific CI, safety, acceptance and design rules. Local-only and
 other provider profiles, richer state transition policy and machine-readable
 design bindings are still planned. Retain native access without HPM. Publish
 only after recording actual evidence and owner approval.
+
+## Recorded development evidence
+
+- The existing controlled cloud/local artifact received owner acceptance.
+- An existing private schema-1 project was upgraded to schema 2 via PR, with
+  all original native IDs, task history and documents preserved. Generated
+  entry points were published; two subsequent read-only cloud checks returned
+  unchanged project/document/task counts.
+- This does not exercise unbound project adoption, a fresh independent local
+  session following the upgrade, cloud project-instruction activation, reverse
+  bootstrap, live interruption recovery, Figma, or detachment. Do not mark
+  these gates passed or publish a production release on this evidence alone.

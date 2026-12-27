@@ -25,19 +25,26 @@ reference guide remain packaged. Native account packaging does not imply
 public directory submission or runtime invocation verification. The portable
 plugin and standalone cloud skill remain independent of these app bindings.
 
-The earlier Sandbox reported a cloud-to-local implementation handoff and cloud
-verification; that does not establish native plugin activation, independent
-fresh-session recovery, reverse bootstrap or live adoption.
+A controlled private pilot demonstrated a cloud-to-local implementation
+handoff, cloud verification, owner acceptance, and an existing schema-1 to
+schema-2 upgrade through a reviewed PR. The native IDs and resource counts
+were preserved on two subsequent cloud readbacks; the generated instructions
+were published. An independent fresh local session on the upgraded binding,
+reverse bootstrap, activation of cloud project instructions, unbound project
+adoption, live interruption recovery and design-task acceptance remain open.
+This development branch is not approved for general production migration.
 
 ## HPM 0.1.0-alpha.1
 
-**Cloud ChatGPT and local Codex have yet to be verified working together through live Linear and GitHub services.** This prerelease is for controlled trials with new, disposable resources. The local Codex installation was tested. Cloud upload, connector permissions and cross-client handoff still require a live trial.
+The first prerelease was published before the controlled cloud/local pilot.
+For current evidence and remaining gates see the 0.2 development status above.
+This historical release supports schema 1 only and is not a production release.
 
 ## What works
 
 - The Python CLI verifies the published `.hpm/project.yaml` binding on the GitHub default branch against native Linear project and context IDs. With explicit approval it can create missing resources and publish a new binding. A retry starts with discovery.
 - Linear holds the context index, decisions, tasks and handoff comments. The CLI checks ownership, revision and state mapping before task changes. Closing a task requires explicit acceptance.
-- Six skills cover coordination, connection, context recovery, planning, execution and review. The standalone ChatGPT skill uses host-provided tools. The local plugin also includes the optional Python CLI.
+- Seven skills in the development branch cover coordination, connection, context recovery, planning, execution, review and optional design. The standalone ChatGPT skill uses host-provided tools. The local plugin also includes the optional Python CLI.
 
 The first profile uses Linear for tasks and documentation and GitHub for the repository. Local-only operation, other provider profiles and migrations remain planned. GitHub publication needs a writable default branch. Linear changes use read-before-write checks. Run one writer at a time.
 
@@ -63,7 +70,7 @@ For cloud ChatGPT, check whether your workspace supports skill uploads and the r
 
 ## Build and test
 
-Run `python tools/package.py` from the repository root to build all three archives in `dist/`. For the CLI and tests, use Python 3.10+ in a virtual environment.
+Run `python tools/package.py` from the repository root to build the four development archives in `dist/`: portable plugin, Codex marketplace, standalone cloud skill and native account-only ChatGPT package. For the CLI and tests, use Python 3.10+ in a virtual environment. The verification workflow runs tests and packaging on Linux and Windows; a passing run is not proof of live provider acceptance.
 
 ```sh
 python -m pip install -r requirements.txt
