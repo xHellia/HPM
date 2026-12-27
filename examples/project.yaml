@@ -1,0 +1,20 @@
+# Illustrative configuration; schema and adapters are not implemented yet.
+schema_version: 1
+protocol_version: "0.1"
+project:
+  name: Example Project
+providers:
+  tasks: linear
+  documentation: linear
+  repository: github
+  design: none
+connections:
+  linear:
+    workspace_id: "<workspace-id>"
+    team_id: "<team-id>"
+    project_id: "<project-id>"
+    context_document_id: "<document-id>"
+  github:
+    repository: "owner/repository"
+    repository_id: "<repository-id>"
+# Never include credentials. Review visibility before publishing private links.
