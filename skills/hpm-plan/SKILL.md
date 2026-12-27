@@ -1,0 +1,9 @@
+---
+name: hpm-plan
+description: Clarify project intent, record decisions and create or refine native tasks with verifiable acceptance criteria.
+---
+# Plan
+
+Load hpm-context first. Choose small change, feature or initiative based on uncertainty, impact and dependencies. For a small change avoid separate planning documents. For features clarify outcome, scope and acceptance; for initiatives add architecture and milestones as needed. Ask only questions that materially affect the result.
+
+Use templates/task.md. Search existing tasks before creating new ones. Detail near-term work; leave distant work as outlines. Link shared constraints instead of copying them. Record approved decisions in the authoritative document; flag unresolved assumptions explicitly. Architecture should capture durable boundaries, ownership and invariants rather than duplicate source code.
