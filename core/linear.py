@@ -172,6 +172,17 @@ class Linear:
         require(expected in self.documents(expected.project_id), "Document changed")
         return document(self._write("document", "Update", {"content": content}, DOCUMENT, expected.id))
 
+    def task_headers(self, project):
+        fields = "id project { id } title state { id } updatedAt archivedAt"
+        rows = self._pages("issues", fields, parent="project", id=project)
+        result = []
+        for row in rows:
+            require(row["project"]["id"] == project, "Unrelated issue")
+            if not row["archivedAt"]:
+                result.append({"id": row["id"], "title": row["title"],
+                               "state_id": row["state"]["id"], "revision": row["updatedAt"]})
+        return result
+
     def tasks(self, project):
         rows = self._pages("issues", ISSUE, parent="project", id=project)
         result = []

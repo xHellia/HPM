@@ -4,6 +4,6 @@ description: Clarify project intent, record decisions and create or refine nativ
 ---
 # Plan
 
-Load hpm-context first. Choose small change, feature or initiative based on uncertainty, impact and dependencies. For a small change avoid separate planning documents. For features clarify outcome, scope and acceptance; for initiatives add architecture and milestones as needed. Ask only questions that materially affect the result.
+Use references/routing.md and load only needed context. For analysis, product planning or refinement select the relevant analyst, pm, po or architect role. Choose small change, feature or initiative based on uncertainty, impact and dependencies. For a small change avoid separate planning documents. For features clarify outcome, scope and acceptance; for initiatives add architecture and milestones as needed. Ask only questions that materially affect the result.
 
 Use the coordinator's `references/task.md` and provider rules. Search all pages of project tasks before creating new ones. Reuse an exact title and scope match. Stop on conflicting or ambiguous matches. Detail near-term work; leave distant work as outlines. Link shared constraints instead of copying them. Record approved decisions with rationale in a Linear project document; flag unresolved assumptions explicitly. Architecture should capture durable boundaries, ownership and invariants rather than duplicate source code.

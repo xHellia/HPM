@@ -148,7 +148,7 @@ class Workflow:
         if saved:
             require(context.id == saved.context_document_id, "Context identifier mismatch")
             if mapping is not None and mapping != saved.workflow_states:
-                version = saved.protocol_version if saved.workflow_states else "0.3"
+                version = saved.protocol_version if saved.workflow_states else "0.4"
                 updated = replace(saved, workflow_states=mapping, protocol_version=version)
                 return PreparedConnection(updated, repo.revision, actor)
             return Connection(saved, repo.revision, None, actor)
@@ -163,7 +163,7 @@ class Workflow:
         require(verified.binding == binding, "Published binding differs")
         return Connection(binding, verified.revision, commit, verified.actor)
 
-    def context(self, repository):
+    def context(self, repository, *, brief=False):
         connection = self.connect(repository)
         binding = connection.binding
         documents = self.linear.documents(binding.project_id)
@@ -174,7 +174,8 @@ class Workflow:
         return {"connection": connection, "index": index,
                 "documents": [{"id": doc.id, "title": doc.title, "revision": doc.revision}
                               for doc in documents if doc != index],
-                "tasks": self.linear.tasks(binding.project_id)}
+                "tasks": (self.linear.task_headers(binding.project_id) if brief
+                          else self.linear.tasks(binding.project_id))}
 
     def _mapping(self, team, mapping):
         mapping = validate_mapping(mapping)

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/xHellia/HPM/releases/tag/v0.4.0) — 2026-12-28
+
+- Route by intent and fetch context on demand.
+- Add six optional functional roles inspired by BMAD.
+- Add compact context and latest-handoff CLI outputs.
+- Preserve older templates and schema 2; support reviewed migration from 0.2/0.3.
+- Keep existing project rules, provider identities and acceptance authority.
+- Leave live routing and usage evaluation to ordinary project work.
+
 ## [0.3.0](https://github.com/xHellia/HPM/releases/tag/v0.3.0) — 2026-12-28
 
 - Add a shared upgrade skill and instruction reconciliation for existing projects.

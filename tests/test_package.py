@@ -55,6 +55,8 @@ class DistributionTests(unittest.TestCase):
                 sorted(n for n in native.namelist() if n.endswith("/SKILL.md")),
             )
             self.assertEqual(len([n for n in native.namelist() if n.endswith("/SKILL.md")]), 8)
+            for ref in ("routing", "analyst", "pm", "po", "ux", "architect", "developer", "agent-0.3"):
+                self.assertIn(f"skills/hpm/references/{ref}.md", portable.namelist())
             for name in portable.namelist():
                 if name.startswith("skills/hpm/references/"):
                     self.assertEqual(portable.read(name), cloud.read(name.replace("skills/hpm/", "hpm/")))

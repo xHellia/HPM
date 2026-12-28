@@ -4,7 +4,7 @@ description: Plan, execute or review a design-linked HPM task when the project o
 ---
 # Design
 
-Load hpm-context and the coordinator's `references/design.md`. Verify the
+Use references/routing.md and ux.md. Discuss supplied design material without provider calls. For actual Figma-linked work read the coordinator's references/design.md and verify the
 project's explicit opt-in and native Figma file/node access. Keep product
 requirements and acceptance in Linear; artifacts in Figma; implementation in
 GitHub. Use the project's design-system and visual-review rules. Distinguish

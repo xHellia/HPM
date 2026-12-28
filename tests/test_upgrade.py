@@ -51,7 +51,7 @@ class ProjectUpgrade(unittest.TestCase):
         self.assertIn("diff", report["changes"][0])
         self.assertFalse(report["published"])
         self.assertTrue(self.preview(write=True, reviewed=report["review_sha256"])["applied_locally"])
-        self.assertEqual(self.config.read_bytes(), self.raw.replace(b'"0.2"', b'"0.3"'))
+        self.assertEqual(self.config.read_bytes(), self.raw.replace(b'"0.2"', b'"0.4"'))
         self.assertEqual(Binding.load(self.config.read_bytes()), BINDING)
         self.assertTrue(self.agents.read_bytes().startswith(self.user))
         self.assertTrue(self.agents.read_bytes().endswith(b"Appendix\r\n"))
@@ -59,6 +59,18 @@ class ProjectUpgrade(unittest.TestCase):
         self.assertEqual(self.preview()["changes"], [])
         self.assertEqual(instructions.plan(self.root), [])
         self.assertTrue(self.preview()["review_before_apply"]["legacy_version_references"])
+
+    def test_upgrade_from_03_preserves_existing_binding(self):
+        old = replace(self.old, protocol_version="0.3")
+        self.config.write_bytes(self.raw.replace(b"0.2", b"0.3"))
+        instructions.apply(self.root, instructions.plan(self.root))
+        self.assertIn(b"/tree/v0.3.0", self.agents.read_bytes())
+        self.assertEqual(Binding.load(self.config.read_bytes()), old)
+        report = self.preview()
+        self.preview(write=True, reviewed=report["review_sha256"])
+        self.assertEqual(Binding.load(self.config.read_bytes()), BINDING)
+        self.assertTrue(self.agents.read_bytes().startswith(self.user))
+        self.assertEqual(self.preview()["changes"], [])
 
     def test_reconcile_before_adoption_without_leaking_contents(self):
         self.config.unlink()
@@ -96,7 +108,7 @@ class ProjectUpgrade(unittest.TestCase):
         for path in ("../outside.md", "/root.md", "C:/foo.md", "docs/../file.md", "unknown.md"):
             with self.assertRaises(HPMError):
                 upgrade.run(self.root, [path])
-        for version in (b"0.1", b"0.4", b"0.3.0"):
+        for version in (b"0.1", b"0.5", b"0.4.0"):
             with self.assertRaises(HPMError):
                 Binding.load(self.raw.replace(b"0.2", version))
         legacy = replace(BINDING, workflow_states=None, protocol_version="0.1")
@@ -104,7 +116,7 @@ class ProjectUpgrade(unittest.TestCase):
         with self.assertRaises(HPMError):
             self.preview()
         with self.assertRaises(HPMError):
-            Binding.load(legacy.dump().replace(b"0.1", b"0.3"))
+            Binding.load(legacy.dump().replace(b"0.1", b"0.5"))
 
     def test_drift_and_unknown_managed_templates(self):
         for value in (self.agents.read_bytes().replace(b"contract 1", b"edited"),
@@ -148,9 +160,9 @@ class ProjectUpgrade(unittest.TestCase):
         api = Providers()
         client = api.client()
         connected = client.connect(REPO, "w", "t", name="Example", approved=True, mapping=MAPPING)
-        self.assertEqual(connected.binding.protocol_version, "0.3")
+        self.assertEqual(connected.binding.protocol_version, "0.4")
         before = list(api.writes)
-        for version in ("0.2", "0.3"):
+        for version in ("0.2", "0.3", "0.4"):
             bound = replace(connected.binding, protocol_version=version)
             api.config = base64.b64encode(bound.dump()).decode()
             self.assertEqual(api.client().connect(REPO).binding, bound)
@@ -160,9 +172,9 @@ class ProjectUpgrade(unittest.TestCase):
         import yaml
         root = package.ROOT
         version = json.loads((root / "plugin.json").read_text())["version"]
-        self.assertEqual(version, "0.3.0")
-        self.assertEqual(Binding.load((root / "examples/project-v2.yaml").read_bytes()).protocol_version, "0.3")
-        self.assertIn(b"/tree/v0.3.0", instructions.template(BINDING))
+        self.assertEqual(version, "0.4.0")
+        self.assertEqual(Binding.load((root / "examples/project-v2.yaml").read_bytes()).protocol_version, "0.4")
+        self.assertIn(b"/tree/v0.4.0", instructions.template(BINDING))
         readme = (root / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"(?m)^## HPM \d+\.\d+")
         for skill in (root / "skills").glob("*/SKILL.md"):

@@ -1,6 +1,6 @@
 # HPM cross-client verification guide (0.1, 0.2 and 0.3)
 
-For HPM 0.3 use [the upgrade guide](upgrade.md). The original 0.1 commands below remain applicable to schema-1 bindings. For
+For the current release use [the upgrade guide](upgrade.md). The original 0.1 commands below remain applicable to schema-1 bindings. For
 0.2 migration, generated instructions, persisted states and native packaging,
 use the schema 2 section at the end of this document.
 
