@@ -10,7 +10,7 @@ from .github import GitHub, remote_name
 from .linear import Linear
 from .model import Failure, Handoff, HPMError, identifier, require
 from .workflow import PreparedConnection, STATES, Workflow
-from . import instructions
+from . import instructions, upgrade
 
 
 def parser():
@@ -35,6 +35,15 @@ def parser():
     generate.add_argument("--binding-stdin", action="store_true", help="read proposed YAML for an absent binding")
     generate.add_argument("--diff", action="store_true", help="include full local instruction diff")
     generate.add_argument("--write", action="store_true", help="apply the previewed local files")
+    for name in ("reconcile", "upgrade"):
+        review = commands.add_parser(name, help="offline instruction inventory" if name == "reconcile"
+                                     else "preview or apply a local HPM 0.3 upgrade")
+        review.add_argument("--project-dir", required=True)
+        review.add_argument("--source", action="append", default=[], help="extra project-relative Markdown path")
+        if name == "upgrade":
+            review.add_argument("--diff", action="store_true")
+            review.add_argument("--write", action="store_true", help="apply locally after review")
+            review.add_argument("--reviewed", help="review_sha256 from the exact preview")
     commands.add_parser("context")
     commands.add_parser("states")
     commands.add_parser("document").add_argument("id")
@@ -64,6 +73,12 @@ def origin():
 
 
 def execute(args, workflow=None):
+    if args.command == "reconcile":
+        return upgrade.run(args.project_dir, args.source)
+    if args.command == "upgrade":
+        require(args.repo, "Pass --repo owner/repository before upgrade", Failure.INVALID)
+        return upgrade.run(args.project_dir, args.source, repo=args.repo, write=args.write,
+                           reviewed=args.reviewed, diff=args.diff)
     if args.command == "instructions":
         content = sys.stdin.buffer.read(16385) if args.binding_stdin else None
         changes = instructions.plan(args.project_dir, args.client or instructions.DEFAULT_TARGETS,
@@ -111,7 +126,7 @@ def execute(args, workflow=None):
 def main():
     args = parser().parse_args()
     try:
-        workflow = None if args.command == "instructions" else Workflow(
+        workflow = None if args.command in ("instructions", "upgrade", "reconcile") else Workflow(
             GitHub(os.environ.get("GITHUB_TOKEN")), Linear(os.environ.get("LINEAR_API_KEY")))
         result = execute(args, workflow)
         print(json.dumps(result, default=asdict, indent=2))

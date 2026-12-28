@@ -74,3 +74,16 @@ Audit each existing project read-only before owner-approved adoption. Preserve
 native data, project-specific CI, safety, acceptance and design rules, and verify
 the actual pilot/migration before wider rollout. Local-only and other provider
 profiles, richer state policy and machine-readable design bindings remain planned.
+
+## HPM 0.3 acceptance scenarios
+
+- Legacy reconnect keeps its exact protocol and entry points. Updating a
+  schema-2 binding preserves every native ID and logical state mapping.
+- Offline preview is read-only and applying it requires a matching review
+  hash. Detect drift, changed review inputs and unsupported configurations.
+- Reconcile project instructions during adoption and upgrade. Preserve
+  project-authored rules and require review of semantic changes.
+- Verify the packaged CLI and both cloud distribution paths.
+- Live verification remains separate: ask two clients to update one existing
+  project. Check release discovery, one shared PR, owner decisions, unchanged
+  constraints, successful CI, provider readback and no duplicate work on retry.

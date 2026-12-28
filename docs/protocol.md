@@ -1,4 +1,4 @@
-# HPM protocol — 0.2 (0.1 binding compatibility)
+# HPM protocol — 0.3 (0.1 and 0.2 compatibility)
 
 ## Scope
 HPM is a portable standard, not a project registry or hosted service. Each project retains ownership of its data and native identifiers. No mandatory HPM server or database. The repository is the source of truth; plugins, Skills, CLI and agent-specific entry points are adapters. No AI platform owns the protocol.
@@ -36,13 +36,15 @@ Figma: design artifacts when enabled via project rules; see [design workflow](de
 Configuration: provider bindings and standard version, not duplicated task or product data.
 
 ## Updates
+For an explicit protocol update or instruction audit follow [upgrade and reconciliation](upgrade.md). Coordinate one writer across clients. Compare project instructions during adoption and upgrade, keep unique constraints, and present conflicts and proposed consolidation for review. Preserve the bound protocol on routine reconnect. A plugin update never changes the project implicitly.
+
 Version configuration and protocol separately. Audit before migrating; preserve user-authored instructions and data. Prefer idempotent changes; report conflicts rather than overwriting. No destructive migration without explicit approval.
 
 ## Client integration
 Shared skills define behavior; client-specific packaging and provider adapters expose capabilities. Cloud and local installation mechanisms must be verified independently. No assumption that a cloud client automatically reads local AGENTS.md.
 
 ## Shared provider profile
-Read schema 1/protocol 0.1 bindings or schema 2/protocol 0.2 bindings with an explicit persisted `workflow_states` mapping in `.hpm/project.yaml` on the published GitHub default branch. The first profile binds Linear tasks and documents, GitHub repository and design none. Read the exact binding and backlink rules in `providers.md`. A missing published binding permits discovery only. A malformed binding, conflicting ID, inaccessible page or ambiguous match stops the operation.
+Read schema 1/protocol 0.1 bindings or schema 2/protocol 0.2 or 0.3 bindings with an explicit persisted `workflow_states` mapping in `.hpm/project.yaml` on the published GitHub default branch. The first profile binds Linear tasks and documents, GitHub repository and design none. Read the exact binding and backlink rules in `providers.md`. A missing published binding permits discovery only. A malformed binding, conflicting ID, inaccessible page or ambiguous match stops the operation.
 
 Bootstrap needs an explicitly selected workspace and team, authorization to create missing resources and publish, plus separate approval for public disclosure. Direct CLI publication creates an absent binding only. Prepare a new or changed state mapping for review/PR publication; the CLI does not publish a replacement or merge a PR. A retry starts with fresh discovery and preserves all verified native records.
 

@@ -1,12 +1,13 @@
 ---
 name: hpm
-description: Connect to, resume, inspect or organize a project using Hell Project Manager. Use when asked to apply HPM, continue an HPM project, or determine the next project action.
+description: Upgrade HPM, reconcile instructions, connect to, resume, inspect or organize a project using Hell Project Manager. Use when asked to apply HPM, continue an HPM project, or determine the next project action.
 ---
 # HPM coordinator
 
 Read `references/protocol.md` and `references/providers.md` before acting. Use the compatible schema example (project.yaml or project-v2.yaml). Use the relevant sibling skill in the plugin or the matching `references/hpm-*.md` in the standalone skill. Resolve the current project from explicit URL, repository remote or verified existing binding. Never infer identity from a name alone.
 
 Route by intent:
+- Explicit protocol update ("обнови протокол HPM") or instruction reconciliation: hpm-upgrade and `references/upgrade.md`. Check the official latest stable release for an unspecified target. Never upgrade on reconnect.
 - Connect or initialize: hpm-connect.
 - Resume or status: hpm-context.
 - Define or refine work: hpm-plan.

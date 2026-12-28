@@ -74,6 +74,11 @@ def read(root, relative):
     return path.read_bytes()
 
 
+def template(binding):
+    name = "agent.md" if binding.protocol_version == "0.3" else "agent-legacy.md"
+    return (TEMPLATES / name).read_bytes().replace(b"@REPOSITORY@", binding.repository.encode())
+
+
 def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
     """Pure preview relative to a selected project root; preserve all existing rules."""
     root = Path(root).resolve(strict=True)
@@ -88,7 +93,7 @@ def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
             "Expected .hpm directory")
     require(targets and len(set(targets)) == len(targets) and set(targets) <= set(TARGETS),
             "Invalid instruction targets", Failure.INVALID)
-    body = (TEMPLATES / "agent.md").read_bytes().replace(b"@REPOSITORY@", binding.repository.encode())
+    body = template(binding)
     changes = []
     if config is None:
         changes.append(Change(".hpm/project.yaml", None, selected))

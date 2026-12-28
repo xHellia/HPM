@@ -1,14 +1,14 @@
-# HPM cross-client verification guide (0.1 and 0.2)
+# HPM cross-client verification guide (0.1, 0.2 and 0.3)
 
-The original 0.1 commands below remain applicable to schema-1 bindings. For
+For HPM 0.3 use [the upgrade guide](upgrade.md). The original 0.1 commands below remain applicable to schema-1 bindings. For
 0.2 migration, generated instructions, persisted states and native packaging,
-use the 0.2 section at the end of this document.
+use the schema 2 section at the end of this document.
 
 Use a fresh private GitHub repository with an initial commit and a disposable Linear workspace and team. Verify both clients have access to the same resources. Keep the pilot free of production data. Run one writer at a time.
 
 ## Build and install
 
-Run `python tools/package.py` in the HPM source directory. The archives in `dist/` use an explicit file list. The portable plugin has a root manifest and seven skills. The local catalog includes the same plugin and a marketplace entry. The standalone cloud skill bundles the shared workflows, templates and provider rules without the Python CLI.
+Run `python tools/package.py` in the HPM source directory. The archives in `dist/` use an explicit file list. The portable plugin has a root manifest and eight skills. The local catalog includes the same plugin and a marketplace entry. The standalone cloud skill bundles the shared workflows, templates and provider rules without the Python CLI.
 
 ### Local Codex
 
@@ -62,7 +62,7 @@ python -m core --repo owner/example transition ISSUE_ID review --revision NEW_RE
 
 For `handoff` pass one JSON object on stdin with nonempty strings for `changes`, `tests`, `unrun`, `published`, `unpublished`, `blockers`, `next_action` and `acceptance`. Use explicit values such as "None" where appropriate. Re-read the issue after commenting. A transition to done additionally requires `--accepted` after checking all criteria.
 
-For teams with different state names pass `--mapping` to plan and transition as a JSON object mapping all six logical names to distinct active native IDs. Agree on the mapping across clients. Stop on unknown or ambiguous states. The CLI never stores a mapping or credentials in project files. The `states` command returns each ID with its name and a terminal flag for completed states.
+For legacy schema 1 teams with different state names pass `--mapping` to plan and transition as a JSON object mapping all six logical names to distinct active native IDs. Agree on the mapping across clients. Stop on unknown or ambiguous states. Schema 2 persists an explicit mapping. Never store credentials in project files. The `states` command returns each ID with its name and a terminal flag for completed states.
 
 ## Acceptance run
 
@@ -84,10 +84,10 @@ For teams with different state names pass `--mapping` to plan and transition as 
 - [GitHub repository metadata](https://docs.github.com/en/rest/repos/repos#get-a-repository)
 - [GitHub contents API](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents)
 
-## HPM 0.2
+## Schema 2 and current packaging
 
 Build all four archives with `python tools/package.py`. The native account
-plugin includes the same seven skills and account-specific app bindings; the
+plugin includes the same eight skills and account-specific app bindings; the
 portable and standalone distributions remain independent. Installing a plugin
 is not automatic activation of project instructions.
 
