@@ -1,4 +1,4 @@
-# HPM 0.3 · Upgrade and instruction reconciliation
+# HPM 0.4 · Upgrade and instruction reconciliation
 
 Applies to local and cloud clients. The project owns its binding and rules.
 An explicit request like “Обнови протокол HPM” starts this workflow in the
@@ -12,15 +12,15 @@ A request to audit or reconcile only stays read-only unless editing was requeste
    protocol source. Verify the published default branch, SHA, binding, repository
    ID, Linear workspace/team/project/context IDs, backlinks and exact workflow
    states using providers.md. Read current project rules, applicable client
-   instructions, HPM Context, task and handoff. Missing binding means discovery
+   instructions, HPM Context and any existing upgrade task/handoff. Missing binding means discovery
    or adoption, never an automatic bootstrap. Stop dependent work on conflicts.
 2. For an unspecified target read the latest stable GitHub Release of
    https://github.com/xHellia/HPM. Ignore drafts and prereleases. Resolve its tag
    to a commit and verify plugin.json, protocol and upgrade guide agree. Pin
    that revision for this run. Use an explicitly requested supported stable
    target instead when given. No automatic downgrade, branch-tip substitution
-   or unreviewed version jump. For this release use v0.3.0, protocol "0.3",
-   schema 2. A 0.2-only reader cannot parse 0.3. Use the release tools or
+   or unreviewed version jump. For this release use v0.4.0, protocol "0.4",
+   schema 2. Readers before 0.4 cannot parse a 0.4 binding. Use the release tools or
    its tagged docs and templates directly if the installed plugin is older.
    Report client installation separately from the project version. If the GitHub Release cannot be verified, report the missing evidence rather than assuming a local copy is latest.
 3. Check pending local changes/worktrees, current owner, open PRs, active issues
@@ -28,10 +28,10 @@ A request to audit or reconcile only stays read-only unless editing was requeste
    If a matching PR exists, review its diff and CI, report its status or resume
    only authorized missing work with the writer. No competing branches, issues
    or repeated handoffs. When the project requires a PR and the request authorizes project edits, prepare it under that policy. If a new branch is needed, prefer a single deterministic
-   branch hpm/upgrade-0.3 under project policy. Create only if absent, never
+   branch hpm/upgrade-0.4 under project policy. Create only if absent, never
    force-push. Recheck branch, task and base revisions immediately before writing.
    If another client won the race, reload and reuse its result.
-4. On current 0.3 verify the published files, remaining active version pins and pending review. If consistent,
+4. On current 0.4 verify the published files, remaining active version pins and pending review. If consistent,
    return "already current" with evidence and no writes. If only a local checkout
    is behind, sync safely under its project policy, preserving uncommitted work
    and local-only rules. Do not generate a second migration. An interrupted
@@ -73,9 +73,19 @@ permits preparing the protocol diff and proposing consolidation. It does not
 authorize deleting project-owned rules, relaxing constraints or bypassing
 project review. Keep unresolved cleanup explicit.
 
+For 0.4, check for project-owned instructions that force GitHub/Linear reads
+on every conversational turn, full task inventories, or loading unrelated
+documents before every task. Propose intent-based wording using routing.md
+while retaining explicit mandatory safety, branch, CI and acceptance checks.
+A general default can be consolidated only under the project's approval
+policy. If a stricter rule remains, report its practical cost; do not silently
+relax it. Protocol migration itself does not require an application rebuild
+unless project CI or policy requires it. No separate migration task is needed
+when an existing PR or native work record suffices.
+
 ## Prepare the update
 
-Schema 2 / 0.2 to 0.3 changes only protocol_version in the binding. Keep the
+Schema 2 / 0.2 or 0.3 to 0.4 changes only protocol_version in the binding. Keep the
 schema, all native IDs, provider choices, comments and state map. Preserve
 project-authored content outside the generated sections. Review old active
 version pins in project rules, bootstrap, client settings and Linear context.

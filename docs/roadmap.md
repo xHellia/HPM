@@ -87,3 +87,17 @@ profiles, richer state policy and machine-readable design bindings remain planne
 - Live verification remains separate: ask two clients to update one existing
   project. Check release discovery, one shared PR, owner decisions, unchanged
   constraints, successful CI, provider readback and no duplicate work on retry.
+
+## HPM 0.4 acceptance scenarios
+
+- A design discussion using supplied context triggers no provider reads.
+- A continuing session reuses verified rules and reads only needed current
+  records; no unconditional main-SHA or state-map poll.
+- A new session without verified context can recover identity before project
+  work; mutation and acceptance recheck affected resources and constraints.
+- Roles switch within a conversation, preserve native task ownership and
+  cannot authorize human acceptance.
+- A 0.3 project upgrades with schema 2, native IDs and user-authored rules
+  preserved. A second upgrade preview reports no changes.
+- Live client routing, context size, latency and usage savings remain
+  observations to collect during real project work; no new sandbox pilot.

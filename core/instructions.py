@@ -75,7 +75,7 @@ def read(root, relative):
 
 
 def template(binding):
-    name = "agent.md" if binding.protocol_version == "0.3" else "agent-legacy.md"
+    name = {"0.4": "agent.md", "0.3": "agent-0.3.md"}.get(binding.protocol_version, "agent-legacy.md")
     return (TEMPLATES / name).read_bytes().replace(b"@REPOSITORY@", binding.repository.encode())
 
 

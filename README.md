@@ -7,7 +7,7 @@ local Codex and other compatible clients. Each client recovers the current task,
 decisions and handoff from the project's own tools. No central HPM database is
 required.
 
-[Download HPM 0.3](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Upgrade guide](docs/upgrade.md)
+[Download HPM 0.4](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Upgrade guide](docs/upgrade.md)
 
 ## Where project information lives
 
@@ -52,8 +52,7 @@ not activate project instructions. See [client setup and verification](docs/pilo
   existing binding and verifies the project by native IDs. For an existing
   unbound project, start with a [read-only audit](docs/adoption.md).
 - **Resume work.** Ask the agent to recover the project context and next step.
-  It checks the published revision, the Linear context index, the current
-  task, the latest handoff and relevant decisions.
+  It restores missing identity and task context, reading only relevant records.
 - **Hand off a task.** Record actual changes, checks, unresolved issues and
   the next step in Linear. Distinguish local work from published changes.
   Mark work Done after owner acceptance.
@@ -61,6 +60,22 @@ not activate project instructions. See [client setup and verification](docs/pilo
   The agent checks the stable release and any pending upgrade, compares
   existing rules, and prepares one reviewed change under project policy.
   The next client verifies the same result. See [upgrades](docs/upgrade.md).
+
+## Context on demand and roles
+
+Discuss a screenshot, brainstorm or ask a question without automatically
+querying project providers. When live project work needs more information,
+read the appropriate Linear task/document, relevant repository files or
+Figma node. Reuse already verified session context. Revalidate affected
+resources before writes; recover full context for connection, missing identity,
+conflicts and upgrades.
+
+HPM routes by intent to six optional roles based on BMAD: Business Analyst
+(Mary), Product Manager (John), Product Owner (Sofia), UX Designer (Sally),
+System Architect (Winston) and Developer (Amelia). Ask for a role directly
+or let the coordinator select it. The same client can switch roles without
+additional agent calls. Owner acceptance and native project policy still apply.
+See [context routing and roles](docs/routing.md).
 
 ## Project files
 

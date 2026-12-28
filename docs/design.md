@@ -6,6 +6,8 @@ adapter or automatic Figma file validation is implemented. A project may opt
 into the connector-driven design workflow in `.hpm/rules.md`, naming its
 authoritative Figma files and existing design acceptance rules.
 
+- For discussion of supplied designs, use the conversation and supplied artifacts.
+  Fetch native context only when needed under [routing](routing.md).
 - Use native Figma tools to establish access to the intended file and node.
   A title, screenshot or unverified URL does not establish identity or authority.
 - Store approved UX requirements and decision rationale in Linear. Link the

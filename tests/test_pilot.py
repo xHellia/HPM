@@ -226,6 +226,9 @@ class Pilot(unittest.TestCase):
         self.assertEqual(context["documents"], [{"id": updated.id, "title": updated.title, "revision": updated.revision}])
         self.assertIn(updated, other.linear.documents(updated.project_id))
         self.assertEqual(context["tasks"], [reviewed])
+        self.assertEqual(other.context(REPO, brief=True)["tasks"],
+                         [{"id": reviewed.id, "title": reviewed.title,
+                           "state_id": reviewed.state_id, "revision": reviewed.revision}])
         self.assertEqual(other.linear.handoffs(task.id)[0]["body"], evidence.render())
         self.assertEqual(len(self.api.comments), 1)
         with self.assertRaises(HPMError):

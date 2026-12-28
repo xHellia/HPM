@@ -15,4 +15,16 @@ Upstream uses MIT with copyright BMad Code, LLC and separate trademark notice. H
 - Separate implementation evidence from acceptance; require authorized closure.
 - Deterministic validation and migration are preferred; scripts and runtime adapters remain future implementation.
 
-Do not adopt mandatory Python/Node runtimes, local ticket synchronization, branded personas or a BMAD installation dependency. Research is selective, not a full audit of upstream runtime.
+Do not adopt mandatory Python/Node runtimes, duplicated ticket synchronization or a BMAD installation dependency. Research is selective, not a full audit of upstream runtime.
+
+## Role and routing review — 2026-12-28
+
+Reviewed upstream [v7.3.0](https://github.com/bmad-code-org/BMAD-METHOD/tree/v7.3.0),
+its MIT license, [agents](https://docs.bmad-method.org/agents/agents/),
+and [ticket tree](https://docs.bmad-method.org/plan/set-up-the-ticket-tree/).
+HPM adopts the six functional role names (with upstream names as optional aliases)
+and the intent-first, selective reference loading pattern. HPM implements its
+own role instructions. BMAD's local Markdown ticket tree and optional tracker
+mirroring are adapted to Linear as the authoritative task and knowledge
+provider, enabling cross-client recovery without synchronization overhead.
+No upstream prompts or implementation are copied.

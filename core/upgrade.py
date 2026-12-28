@@ -1,4 +1,4 @@
-"""Offline evidence for instruction review and guarded local HPM 0.2 -> 0.3 upgrades."""
+"""Offline evidence for instruction review and guarded local HPM 0.2/0.3 -> 0.4 upgrades."""
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -21,7 +21,7 @@ TOPICS = {
     "engineering": r"\b(?:git|ci|pr|lint|apk)\b|сборк|тесты",
     "safety": r"safety|security|privacy|безопасн|конфиденц",
 }
-PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.[12]\b", re.I)
+PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.[123]\b", re.I)
 
 
 def snapshot(root, extra):
@@ -79,8 +79,10 @@ def update_config(raw, target):
     node = next(v for k, v in root.value if k.value == "protocol_version")
     start, end = node.start_mark.index, node.end_mark.index
     value = text[start:end]
-    require(value in ("0.2", "'0.2'", '"0.2"'), "Review nonstandard version encoding manually")
-    new = (text[:start] + value.replace("0.2", "0.3") + text[end:]).encode()
+    source = node.value
+    require(source in ("0.2", "0.3") and value in (source, f"'{source}'", f'"{source}"'),
+            "Review nonstandard version encoding manually")
+    new = (text[:start] + value.replace(source, target.protocol_version) + text[end:]).encode()
     require(Binding.load(new) == target, "Unexpected change to binding")
     return new
 
@@ -92,7 +94,7 @@ def prepare(files, repo):
     require(repository_name(repo).casefold() == current.repository.casefold(), "Wrong project repository")
     require(current.workflow_states is not None, "Review a schema-2 mapping first", Failure.UNSUPPORTED)
     require(files[RULES] is not None, "Missing project rules. Restore or review before upgrading")
-    target = replace(current, protocol_version="0.3")
+    target = replace(current, protocol_version="0.4")
     changes = []
     for client, path in TARGETS.items():
         old = files[path]
@@ -101,7 +103,8 @@ def prepare(files, repo):
             continue
         new = managed(old, template(target))
         if marked and new != old:
-            require(managed(old, template(replace(target, protocol_version="0.2"))) == old,
+            require(any(managed(old, template(replace(target, protocol_version=v))) == old
+                        for v in ("0.2", "0.3")),
                     f"Unknown managed template in {path}. Review manually")
         if new != old:
             changes.append(Change(path, old, new))
@@ -129,7 +132,7 @@ def run(root, extra=(), *, repo=None, write=False, reviewed=None, diff=False):
         expected = {**files, **{c.path: c.after for c in changes}}
         require(snapshot(root, extra) == expected, "Files changed during upgrade. Inspect before retry")
         require(not prepare(expected, repo)[1], "Upgrade readback failed")
-    return {"from_protocol": current.protocol_version, "to_protocol": "0.3",
+    return {"from_protocol": current.protocol_version, "to_protocol": "0.4",
             "repository": current.repository, "review_sha256": signature,
             "applied_locally": bool(write and changes), "published": False,
             "changes": [{**c.summary(), **({"diff": c.diff()} if diff else {})} for c in changes],
