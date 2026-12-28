@@ -84,8 +84,14 @@ class Binding:
     repository: str
     repository_id: str
     workflow_states: dict[str, str] | None = None
+    protocol_version: str | None = None
 
     def __post_init__(self):
+        mapped = self.workflow_states is not None
+        if self.protocol_version is None:
+            object.__setattr__(self, "protocol_version", "0.3" if mapped else "0.1")
+        require(self.protocol_version in (("0.2", "0.3") if mapped else ("0.1",)),
+                "Unsupported protocol and workflow mapping", Failure.UNSUPPORTED)
         project_name(self.name)
         repository_name(self.repository)
         for key, value in asdict(self).items():
@@ -103,7 +109,7 @@ class Binding:
         mapping = data.pop("workflow_states")
         config = {
             "schema_version": 2 if mapping is not None else 1,
-            "protocol_version": "0.2" if mapping is not None else "0.1",
+            "protocol_version": data.pop("protocol_version"),
             "project": {"name": data.pop("name")},
             "providers": {"tasks": "linear", "documentation": "linear",
                           "repository": "github", "design": "none"},
@@ -141,7 +147,7 @@ class Binding:
             data = parse(root)
             connections = data["connections"]
             binding = cls(**data["project"], **connections["linear"], **connections["github"],
-                          workflow_states=data.get("workflow_states"))
+                          workflow_states=data.get("workflow_states"), protocol_version=data["protocol_version"])
             require(data == yaml.load(binding.dump(), Loader=yaml.BaseLoader),
                     "Unsupported schema, provider profile or extra fields", Failure.UNSUPPORTED)
             return binding

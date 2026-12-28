@@ -148,7 +148,9 @@ class Workflow:
         if saved:
             require(context.id == saved.context_document_id, "Context identifier mismatch")
             if mapping is not None and mapping != saved.workflow_states:
-                return PreparedConnection(replace(saved, workflow_states=mapping), repo.revision, actor)
+                version = saved.protocol_version if saved.workflow_states else "0.3"
+                updated = replace(saved, workflow_states=mapping, protocol_version=version)
+                return PreparedConnection(updated, repo.revision, actor)
             return Connection(saved, repo.revision, None, actor)
         binding = Binding(match.name, workspace, team, ref.project, context.id, repo.name, repo.id, mapping)
         require(self._discover(repo, workspace, team, ref) == match, "Project link changed during bootstrap")

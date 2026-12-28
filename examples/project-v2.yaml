@@ -1,6 +1,6 @@
-# Proposed schema 2; replace every value with verified native IDs before publication.
+# Schema 2; replace every value with verified native IDs before publication.
 schema_version: 2
-protocol_version: "0.2"
+protocol_version: "0.3"
 project:
   name: Example Project
 providers:

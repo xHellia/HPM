@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/xHellia/HPM/releases/tag/v0.3.0) — 2026-12-28
+
+- Add a shared upgrade skill and instruction reconciliation for existing projects.
+- Keep schema 2 for protocol 0.3. Preserve earlier bindings on reconnect and
+  retain the legacy managed template for clients working on those projects.
+- Add offline inventory and guarded local upgrade previews. The agent reviews
+  semantic overlaps and proposes consolidation under project policy.
+- Coordinate one upgrade across clients. Document publication, installation,
+  host settings and local sync separately. Live two-client validation is pending.
+- Keep the README focused on current usage and installation.
+
 ## [0.2.0](https://github.com/xHellia/HPM/releases/tag/v0.2.0) — 2026-12-27
 
 - Add Linux/Windows CI verification and deterministic archive/contract tests for

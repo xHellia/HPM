@@ -1,6 +1,10 @@
-# Connect existing projects without re-creating them (HPM 0.2)
+# Connect existing projects without re-creating them (HPM 0.3)
 
 Start with a read-only comparative audit and obtain explicit owner approval before adopting an existing project. HPM 0.2 has accepted functional cross-client recovery on an upgraded binding; unbound adoption requires controlled, project-specific verification. Do not assume general production migration readiness.
+
+Run [instruction reconciliation](upgrade.md) during the audit. For a new
+schema-2 binding use 0.3 and an explicit verified mapping. A bound 0.2 project
+uses the upgrade workflow instead of adoption.
 
 1. Select the existing repository, Linear workspace, team and project by native
    IDs. Review current instructions, access, Git policy, document inventory,
