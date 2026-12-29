@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/xHellia/HPM/releases/tag/v0.4.1) — 2026-12-29
+
+- Separate the targeted update workflow from project recovery and instruction audits.
+- Avoid routine provider reads, task creation, app builds and extra PR/CI procedures for instruction-only updates.
+- Keep the protocol 0.4 binding byte-identical for patch updates and retain the previous generated template.
+- Respect project-specific constraints and preserve project-owned text.
+
 ## [0.4.0](https://github.com/xHellia/HPM/releases/tag/v0.4.0) — 2026-12-28
 
 - Route by intent and fetch context on demand.

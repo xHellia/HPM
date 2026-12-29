@@ -1,138 +1,98 @@
-# HPM 0.4 · Upgrade and instruction reconciliation
+# HPM 0.4.1 · Update
 
-Applies to local and cloud clients. The project owns its binding and rules.
-An explicit request like “Обнови протокол HPM” starts this workflow in the
-current project. A routine reconnect, plugin refresh or new release never does.
-A request to audit or reconcile only stays read-only unless editing was requested.
+Update HPM with the smallest sufficient operation. The owner request
+“Обнови протокол HPM” authorizes the ordinary HPM update within existing
+project policy. It does not trigger project recovery, adoption, an instruction
+audit, application work, or a change to project-owned requirements.
+A package refresh alone never edits a project.
 
-## Resolve once, coordinate both clients
+## 1. Resolve the release and project
 
-1. Identify the target project from its explicit URL, Git origin or verified
-   project binding. Distinguish the project repository from xHellia/HPM, the
-   protocol source. Verify the published default branch, SHA, binding, repository
-   ID, Linear workspace/team/project/context IDs, backlinks and exact workflow
-   states using providers.md. Read current project rules, applicable client
-   instructions, HPM Context and any existing upgrade task/handoff. Missing binding means discovery
-   or adoption, never an automatic bootstrap. Stop dependent work on conflicts.
-2. For an unspecified target read the latest stable GitHub Release of
-   https://github.com/xHellia/HPM. Ignore drafts and prereleases. Resolve its tag
-   to a commit and verify plugin.json, protocol and upgrade guide agree. Pin
-   that revision for this run. Use an explicitly requested supported stable
-   target instead when given. No automatic downgrade, branch-tip substitution
-   or unreviewed version jump. For this release use v0.4.0, protocol "0.4",
-   schema 2. Readers before 0.4 cannot parse a 0.4 binding. Use the release tools or
-   its tagged docs and templates directly if the installed plugin is older.
-   Report client installation separately from the project version. If the GitHub Release cannot be verified, report the missing evidence rather than assuming a local copy is latest.
-3. Check pending local changes/worktrees, current owner, open PRs, active issues
-   and latest handoffs for the same upgrade before writing. Use one writer.
-   If a matching PR exists, review its diff and CI, report its status or resume
-   only authorized missing work with the writer. No competing branches, issues
-   or repeated handoffs. When the project requires a PR and the request authorizes project edits, prepare it under that policy. If a new branch is needed, prefer a single deterministic
-   branch hpm/upgrade-0.4 under project policy. Create only if absent, never
-   force-push. Recheck branch, task and base revisions immediately before writing.
-   If another client won the race, reload and reuse its result.
-4. On current 0.4 verify the published files, remaining active version pins and pending review. If consistent,
-   return "already current" with evidence and no writes. If only a local checkout
-   is behind, sync safely under its project policy, preserving uncommitted work
-   and local-only rules. Do not generate a second migration. An interrupted
-   upgrade requires inspection of the partial diff and a fresh preview.
-   A local unpublished update cannot be discovered by another client remotely.
+Resolve the requested release first. For an unspecified version read the
+official latest stable release at https://github.com/xHellia/HPM/releases/latest.
+Use its tagged upgrade guide and compatible update tool or template. This
+guide supersedes earlier update procedures for this target. No downgrade,
+unreviewed release or branch-tip substitution. An already installed compatible
+release may be used after its identity is established.
 
-## Reconcile project instructions
+Identify the project by its known repository or local Git origin and saved
+.hpm/project.yaml. Compare the binding's repository identity with the selected
+target and preserve its native identifiers and state mapping. Read current
+Git status for the affected checkout and applicable instructions governing
+these edits. In the cloud use the current published target files and base
+revision; locally use the checkout and sync once when publication or project
+policy requires it. Skip unrelated records and worktrees.
 
-Run this review for existing-project adoption, upgrades and explicit instruction
-audits. Compare the target protocol and generated entry point against all
-applicable project-owned text, including unmanaged AGENTS.md sections, rules,
-bootstrap, engineering governance, nested agent files, local overrides and
-linked build, security, design and acceptance instructions. Follow relevant
-links once per revision. Note cycles and missing references. Do not treat
-the two generated client copies as duplication. Never publish private local
-content or credentials in the review.
+**No Linear or Figma read is required by HPM for an instruction-only update
+of an existing valid binding.** Never enumerate projects, issues, comments,
+documents, state maps, design files or CI history for this purpose. A binding
+conflict, missing binding, required project-specific check or actual provider
+change may require narrowly scoped additional access. Full recovery or audit
+is a separate, explicitly requested workflow. Resolve only the affected
+blocker. Do not change a published binding to repair an identity mismatch.
 
-For each rule or group with identical scope, record source path/section,
-meaning, authoritative destination, classification and proposed disposition
-in the review or PR. Compare requirements, exceptions, scope and enforcement,
-including equivalent wording in different languages. Use these five classes:
+## 2. Apply the small update
 
-| Class | Disposition |
-| --- | --- |
-| Covered by HPM | Cite the exact target rule. Propose replacing the redundant text with a pointer. |
-| Partial overlap | Keep stricter requirements, exceptions and project-specific details at their authoritative source. Link the shared part. |
-| Project-specific | Preserve, including safety, architecture, ADRs, approvals, protected branches, CI, design and local-only setup. |
-| Conflict | Describe both requirements and effects. Preserve both and stop the affected change for owner resolution. |
-| Obsolete | Provide evidence and propose retirement. Preserve until approved. |
+For release v0.4.1 the wire protocol remains "0.4", schema 2. Preserve
+.hpm/project.yaml byte-for-byte when it already uses 0.4. From 0.2 or 0.3
+change only protocol_version to "0.4" (keep all other bytes and mappings).
+A schema-1 binding still needs a distinct reviewed schema-2 migration.
 
-The agent must perform semantic review even when the CLI reports no matches.
-Keep uncertain rules and flag them. Prefer one source per rule and short
-pointers from .hpm/rules.md. Preserve every required entry point. Do not
-discard a bootstrap file solely because it links back to AGENTS.md.
-Include specific replacement text or a suggested diff for each proposed consolidation, with a pointer to the retained rule. After approval of the proposed consolidation, edit only authorized passages
-outside managed blocks, verify the destination and inbound links, and include
-the changes in the same project PR when possible. A generic update request
-permits preparing the protocol diff and proposing consolidation. It does not
-authorize deleting project-owned rules, relaxing constraints or bypassing
-project review. Keep unresolved cleanup explicit.
+Read only AGENTS.md, .hpm/chatgpt.md, .hpm/project.yaml, .hpm/rules.md and
+any already-managed optional entry point, plus applicable edit/publication
+rules if not already known. Preview and replace intact HPM-managed
+sections with the target release's template. Recognize previous canonical
+templates (including v0.4.0); reject unknown or edited managed sections.
+Preserve all text outside managed sections. Update an unambiguous active
+HPM-only version pointer if it still pins the previous release in a file
+already needed for this update. A version-only pointer update falls within
+the requested update; never change project behavior or historical records.
+No search through the repository, Linear documentation or old tasks for
+version mentions. If an applicable legacy instruction forces extra reads,
+mention it and propose a targeted fix for separate approval; keep the
+current project-specific rule. No mandatory duplicate analysis or
+reconciliation. See reconciliation.md for a separately requested audit.
 
-For 0.4, check for project-owned instructions that force GitHub/Linear reads
-on every conversational turn, full task inventories, or loading unrelated
-documents before every task. Propose intent-based wording using routing.md
-while retaining explicit mandatory safety, branch, CI and acceptance checks.
-A general default can be consolidated only under the project's approval
-policy. If a stricter rule remains, report its practical cost; do not silently
-relax it. Protocol migration itself does not require an application rebuild
-unless project CI or policy requires it. No separate migration task is needed
-when an existing PR or native work record suffices.
-
-## Prepare the update
-
-Schema 2 / 0.2 or 0.3 to 0.4 changes only protocol_version in the binding. Keep the
-schema, all native IDs, provider choices, comments and state map. Preserve
-project-authored content outside the generated sections. Review old active
-version pins in project rules, bootstrap, client settings and Linear context.
-Update applicable pointers under the project's approval policy, leaving
-historical records intact. Check in-flight clients for compatibility before
-merging. Schema 1 / 0.1 first needs an owner-reviewed native state map using
-the prepare workflow in adoption.md. Never guess states or create new resources
-for a version upgrade.
-
-Local CLI from the pinned release root or packaged scripts directory:
+Prefer the deterministic offline CLI from the selected release root or
+packaged scripts directory:
 
     python -m core --repo owner/example upgrade --project-dir PATH --diff
     python -m core --repo owner/example upgrade --project-dir PATH --write --reviewed REVIEW_SHA256
 
-Use the preview's review_sha256 after reviewing the changes. Repeat the same
-optional --source docs/OTHER.md arguments on both commands. To inventory an
-unbound or bound checkout without changing it:
+Use the review_sha256 from the exact preview after inspecting the diff.
+The hash guards the touched inputs; it is not a request for extra owner
+approval. The explicit update request suffices for this mechanical change
+unless project policy requires approval. Supply identical optional --source
+arguments only for additional relevant files. The CLI reads a bounded set
+of entry files, does not connect to providers or run an instruction audit,
+does not edit project-owned text/pins, and does not publish. It reports
+candidate outdated pin locations in the inspected files; only active
+pointers needed for this update matter. The agent may update those directly
+in the same authorized change. Use the exact managed-block format from
+customization.md for cloud edits; verify original bytes and checksums.
+For partial or conflicting updates, inspect the affected files before retry;
+do not discard local work, force-push or overwrite unknown content.
 
-    python -m core reconcile --project-dir PATH --source docs/OTHER.md
+## 3. Publish if required and stop
 
-These offline tools do not verify provider access, issue ownership or Git
-state, publish files, rewrite project-authored rules or certify semantic
-equivalence. Inventory lists repeated lines, English/Russian topic hints and
-legacy pins in conventional files plus explicit sources. Inspect other
-relevant documents separately. The review hash covers inputs and generated
-changes, not owner authorization. Local multi-file writes are not atomic.
-Use a clean branch or isolated worktree and inspect the diff after failures.
+Follow only the project's actual branch, publication, CI and acceptance
+requirements for these instruction files. HPM does not prescribe Git
+branching, PR creation, CI, an app build or a Linear task for an update.
+If policy requires a PR, use or reuse one scoped update PR; check its head
+and relevant status once, resume only missing work and let configured CI
+run. Do not launch extra tests or rerun project/provider test suites unless
+the project's actual policy or user requires them. Do not create an issue
+or handoff solely for a version bump; update an already selected native
+record only if explicitly required or requested. No automatic version-link
+updates in Linear. If no policy requires PR, use the project's usual
+authorized Git process; do not force direct pushes or bypass protection.
 
-Cloud clients follow the same steps using authorized connectors. Compare
-the original bytes and SHA, validate markers and checksums per customization.md,
-replace only the version scalar and generate the target block for AGENTS.md,
-.hpm/chatgpt.md and already-managed optional clients. Preserve all other bytes.
-An unknown managed template, conflicting identity, edited block, stale revision
-or missing verification capability stops the affected write. Hand off the
-preview to a capable client if necessary. Never claim local checkout changes
-or activation in ChatGPT settings from repository publication alone.
-
-## Verify and hand off
-
-Follow the project's PR, CI and approval requirements. Show the instruction
-review, before/after versions, preserved constraints and remaining decisions.
-Before merge verify only intended files changed, IDs and states are identical,
-links resolve, and a second preview has zero generated changes. After merge,
-read back the published commit and reconnect against native providers. Check
-the context index and any active version pins. Update the existing native task
-with evidence, pending actions and owner acceptance when authorized. Distinguish
-a PR awaiting review from a published update, local sync, plugin installation
-and host instruction activation. If a rollback is requested, review a revert
-of the migration diff against current work and restore corresponding active
-links. Do not reset a worktree, delete native records or force-push.
+Validate the resulting diff, intact managed blocks, unchanged IDs/config
+and applicable policy. Use the CLI apply readback or a single equivalent
+preview/readback, not multiple full context recoveries. When a matching
+result is already published, a second client needs only to sync its
+affected checkout or verify its entry point. Return immediately if no
+change is needed. Never rebuild or rescan other checkouts by default.
+Report target version, changed files, publication or local state and any
+pending host activation/required checks in a short summary. Do not claim
+plugin installation or cloud project activation from a repository edit.

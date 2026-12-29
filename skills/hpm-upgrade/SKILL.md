@@ -1,9 +1,28 @@
 ---
 name: hpm-upgrade
-description: Update the HPM protocol of an existing project, reconcile instructions or verify another client's upgrade. Use for "обнови протокол HPM", "обнови HPM", "согласуй инструкции" and equivalent requests.
+description: Perform a targeted HPM update in an existing project or, separately, an explicitly requested instruction audit. Use for "обнови протокол HPM" or "обнови HPM".
 ---
-# Upgrade or reconcile a project
+# Update HPM
 
-Read the coordinator's references/upgrade.md, protocol.md, providers.md and customization.md. For a standalone installation use the same references under the installed hpm skill. Resolve the project from its verified binding. Discover the official stable release when the owner requests an update without specifying a target. Follow that release's upgrade guide. An older installed client may use the pinned release source. Do not use an incompatible writer.
+For an explicit update, check the requested stable release (latest stable if
+unspecified) first and use that tagged release's upgrade.md and compatible
+tool/template. The target guide governs the update. Do not first run
+hpm-context, hpm-connect, full provider discovery or reconciliation.
 
-Start read-only. Reuse an existing upgrade task, branch or PR. Compare project-owned instructions with the target protocol, classify each rule and retain unique constraints. Prepare a single reviewable project change according to the owner's request and project policy. Preserve native IDs, workflow states, unsaved work and safety rules. Do not silently remove user-authored text, modify app code or change an unrelated project. Report pending review, publication, client sync and host activation separately. A second client verifies an existing result and resumes only missing authorized work.
+HPM 0.4.1 uses the same schema 2/protocol 0.4. Resolve the selected
+repository and existing binding. Read only affected instructions and
+applicable publication rules. For an ordinary update, never query Linear
+or Figma unless an actual blocker, explicit scope or project rule demands
+it. Update only HPM-managed sections, necessary version scalar and
+unambiguous active version pins. Preserve other project-owned text and
+native IDs. Preview and apply with the guarded local CLI or equivalent
+cloud patch. The explicit request authorizes the mechanical update subject
+to project policy. Do not create tasks, run audits, rebuild apps, run extra
+tests or force PR/CI unless the user or applicable project rule requires
+them. Reuse a matching update if it exists; stop when already current.
+Report changed files, published/local result and pending checks or host
+activation. Never upgrade on reconnect.
+
+For an explicitly requested instruction audit or reconciliation, use the
+coordinator's references/reconciliation.md instead. Do not combine it with
+a routine update.

@@ -1,4 +1,4 @@
-"""Offline evidence for instruction review and guarded local HPM 0.2/0.3 -> 0.4 upgrades."""
+"""Targeted offline HPM updates and separate instruction audits."""
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -7,12 +7,14 @@ import re
 
 import yaml
 
-from .instructions import Change, TARGETS, DEFAULT_TARGETS, apply, managed, read, template
+from .instructions import Change, TARGETS, DEFAULT_TARGETS, apply, managed, read, render_template, template
 from .model import Binding, Failure, repository_name, require
 
 CONFIG = ".hpm/project.yaml"
 RULES = ".hpm/rules.md"
-SOURCES = (*TARGETS.values(), RULES, "docs/PROJECT_BOOTSTRAP.md", "docs/ENGINEERING_GOVERNANCE.md")
+RELEASE = "0.4.1"
+UPDATE_SOURCES = (*TARGETS.values(), RULES)
+AUDIT_SOURCES = (*UPDATE_SOURCES, "docs/PROJECT_BOOTSTRAP.md", "docs/ENGINEERING_GOVERNANCE.md")
 TOPICS = {
     "handoff": r"handoff|передач|передай|следующ\w* шаг",
     "context": r"context|контекст|bootstrap",
@@ -21,11 +23,11 @@ TOPICS = {
     "engineering": r"\b(?:git|ci|pr|lint|apk)\b|сборк|тесты",
     "safety": r"safety|security|privacy|безопасн|конфиденц",
 }
-PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.[123]\b", re.I)
+PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.(?:[123]\b|4\.0\b)", re.I)
 
 
-def snapshot(root, extra):
-    paths = set(SOURCES) | {CONFIG}
+def snapshot(root, extra, *, audit=False):
+    paths = set(AUDIT_SOURCES if audit else UPDATE_SOURCES) | {CONFIG}
     for path in extra:
         parts = path.split("/")
         require(path.endswith(".md") and "\\" not in path and ":" not in path
@@ -38,6 +40,25 @@ def snapshot(root, extra):
     return files
 
 
+def unmanaged_lines(raw):
+    inside = False
+    for number, line in enumerate(raw.decode("utf-8").splitlines(), 1):
+        if line.startswith("<!-- HPM:BEGIN "):
+            inside = True
+        if inside:
+            if line.startswith("<!-- HPM:END -->"):
+                inside = False
+            continue
+        yield number, line
+
+
+def pin_candidates(files):
+    """Only selected files; historical mentions still require judgment."""
+    return [{"path": path, "line": number}
+            for path, raw in files.items() if raw is not None and path != CONFIG
+            for number, line in unmanaged_lines(raw) if PIN.search(line)]
+
+
 def inventory(files):
     """Report line locations only. A repeated topic is not a semantic verdict."""
     sections, copies, topics, pins = [], {}, {}, []
@@ -46,16 +67,8 @@ def inventory(files):
             continue
         if b"HPM:BEGIN" in raw or b"HPM:END" in raw:
             managed(raw, b"validate markers only")
-        inside = False
-        lines = raw.decode("utf-8").splitlines()
-        sections.append({"path": path, "lines": len(lines)})
-        for number, line in enumerate(lines, 1):
-            if line.startswith("<!-- HPM:BEGIN "):
-                inside = True
-            if inside:
-                if line.startswith("<!-- HPM:END -->"):
-                    inside = False
-                continue
+        sections.append({"path": path, "lines": len(raw.decode("utf-8").splitlines())})
+        for number, line in unmanaged_lines(raw):
             location = {"path": path, "line": number}
             stripped = line.strip()
             if len(stripped) >= 12 and not stripped.startswith("#"):
@@ -103,8 +116,9 @@ def prepare(files, repo):
             continue
         new = managed(old, template(target))
         if marked and new != old:
-            require(any(managed(old, template(replace(target, protocol_version=v))) == old
-                        for v in ("0.2", "0.3")),
+            previous = [template(replace(target, protocol_version=v)) for v in ("0.2", "0.3")]
+            previous.append(render_template(target, "agent-0.4.0.md"))
+            require(any(managed(old, body) == old for body in previous),
                     f"Unknown managed template in {path}. Review manually")
         if new != old:
             changes.append(Change(path, old, new))
@@ -116,11 +130,10 @@ def prepare(files, repo):
 def run(root, extra=(), *, repo=None, write=False, reviewed=None, diff=False):
     root = Path(root).resolve(strict=True)
     require(root.is_dir(), "Select a project directory", Failure.INVALID)
-    files = snapshot(root, extra)
-    report = inventory(files)
     if repo is None:
         require(not write, "Select an explicit repository", Failure.APPROVAL)
-        return report
+        return inventory(snapshot(root, extra, audit=True))
+    files = snapshot(root, extra)
     current, changes = prepare(files, repo)
     manifest = {p: sha256(raw).hexdigest() if raw is not None else None for p, raw in files.items()}
     summaries = [change.summary() for change in changes]
@@ -133,7 +146,7 @@ def run(root, extra=(), *, repo=None, write=False, reviewed=None, diff=False):
         require(snapshot(root, extra) == expected, "Files changed during upgrade. Inspect before retry")
         require(not prepare(expected, repo)[1], "Upgrade readback failed")
     return {"from_protocol": current.protocol_version, "to_protocol": "0.4",
-            "repository": current.repository, "review_sha256": signature,
+            "target_release": RELEASE, "repository": current.repository, "review_sha256": signature,
             "applied_locally": bool(write and changes), "published": False,
             "changes": [{**c.summary(), **({"diff": c.diff()} if diff else {})} for c in changes],
-            "review_before_apply": report}
+            "version_pin_candidates": pin_candidates(files)}

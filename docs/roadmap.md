@@ -75,7 +75,7 @@ native data, project-specific CI, safety, acceptance and design rules, and verif
 the actual pilot/migration before wider rollout. Local-only and other provider
 profiles, richer state policy and machine-readable design bindings remain planned.
 
-## HPM 0.3 acceptance scenarios
+## Historical HPM 0.3 acceptance scenarios
 
 - Legacy reconnect keeps its exact protocol and entry points. Updating a
   schema-2 binding preserves every native ID and logical state mapping.
@@ -101,3 +101,14 @@ profiles, richer state policy and machine-readable design bindings remain planne
   preserved. A second upgrade preview reports no changes.
 - Live client routing, context size, latency and usage savings remain
   observations to collect during real project work; no new sandbox pilot.
+
+## HPM 0.4.1 acceptance scenarios
+
+- Same-protocol patch updates only generated entry files and necessary active
+  version pins. The schema-2 binding stays byte-identical, including IDs and states.
+- The ordinary update preview reads only selected entry files and does not call
+  the instruction audit. A repeat update has zero changes.
+- Routine generation preserves a previously installed 0.4.0 entry point.
+- Full reconciliation is requested separately. No Linear or Figma reads, extra
+  tasks, app builds or PR/CI workflows by default; keep actual project policy.
+- Verify real client behavior and usage during actual project work.

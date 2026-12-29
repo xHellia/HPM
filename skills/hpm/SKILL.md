@@ -9,7 +9,11 @@ screenshots or advice, answer using available context without calling GitHub,
 Linear or Figma. Select the relevant role when useful. Do not recover a
 project or check a release merely because this skill is available.
 
-For project work follow references/routing.md. Reuse a verified binding and
+Handle an explicit HPM update first via hpm-upgrade and the target release's
+guide. An update is not context recovery; do not initiate provider discovery.
+Use reconciliation.md only for an explicit audit or existing-project adoption.
+
+For other project work follow references/routing.md. Reuse a verified binding and
 the current session's applicable rules; fetch only missing or stale records.
 Recover native identity and relevant rules when connecting, losing context,
 changing projects or encountering a conflict. Respect project-specific
@@ -31,8 +35,8 @@ Choose a sibling workflow or standalone references/hpm-*.md only as needed:
 - Implement or hand off: hpm-execute.
 - Review or accept: hpm-review.
 - Figma-linked work when enabled: hpm-design.
-- Explicit update or reconciliation: hpm-upgrade; check stable release when
-  the target is unspecified. Never upgrade on reconnect.
+- Explicit update: hpm-upgrade; use the target stable release. Never upgrade on reconnect.
+- Explicit audit: hpm-upgrade and references/reconciliation.md.
 
 Use actual available tools and report missing required access. Follow
 customization.md for generated instructions. HPM's published GitHub protocol
