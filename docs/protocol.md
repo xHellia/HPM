@@ -1,4 +1,4 @@
-# HPM protocol — 0.4 (0.1–0.3 compatibility)
+# HPM 0.4.1 — protocol 0.4 (0.1–0.3 compatibility)
 
 ## Scope
 HPM is a portable standard, not a project registry or hosted service. Each project retains ownership of its data and native identifiers. No mandatory HPM server or database. The repository is the source of truth; plugins, Skills, CLI and agent-specific entry points are adapters. No AI platform owns the protocol.
@@ -36,7 +36,7 @@ Figma: design artifacts when enabled via project rules; see [design workflow](de
 Configuration: provider bindings and standard version, not duplicated task or product data.
 
 ## Updates
-For an explicit protocol update or instruction audit follow [upgrade and reconciliation](upgrade.md). Coordinate one writer across clients. Compare project instructions during adoption and upgrade, keep unique constraints, and present conflicts and proposed consolidation for review. Preserve the bound protocol on routine reconnect. A plugin update never changes the project implicitly.
+For an explicit update follow [the targeted upgrade guide](upgrade.md). Keep the binding byte-identical for patch releases of the same protocol. An instruction-only update needs only affected files and relevant publication rules; no routine provider recovery, audit, task, PR, CI or application build is prescribed by HPM. Respect actual project policy and coordinate one writer across clients. Use [reconciliation](reconciliation.md) for adoption or an explicitly requested instruction audit. Preserve the bound version on routine reconnect. A plugin update never changes the project implicitly.
 
 Version configuration and protocol separately. Audit before migrating; preserve user-authored instructions and data. Prefer idempotent changes; report conflicts rather than overwriting. No destructive migration without explicit approval.
 

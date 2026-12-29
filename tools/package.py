@@ -45,13 +45,13 @@ def build():
                  "templates/context.md", "templates/task.md", "templates/handoff.md",
                  "templates/agent.md", "templates/rules.md", "docs/customization.md",
                  "docs/adoption.md", "docs/design.md", "docs/upgrade.md", "templates/agent-legacy.md",
-                 "templates/agent-0.3.md", "docs/routing.md",
+                 "templates/agent-0.3.md", "templates/agent-0.4.0.md", "docs/routing.md", "docs/reconciliation.md",
                  *sorted((ROOT / "docs/roles").glob("*.md"))):
         content = (ROOT / name).read_bytes()
         plugin[f"skills/hpm/references/{Path(name).name}"] = content
         cloud[f"hpm/references/{Path(name).name}"] = content
     for source in [*sorted((ROOT / "core").glob("*.py")), ROOT / "requirements.txt", ROOT / "templates/agent.md", ROOT / "templates/agent-legacy.md",
-                   ROOT / "templates/agent-0.3.md", ROOT / "templates/rules.md"]:
+                   ROOT / "templates/agent-0.3.md", ROOT / "templates/agent-0.4.0.md", ROOT / "templates/rules.md"]:
         plugin[f"skills/hpm/scripts/{source.relative_to(ROOT).as_posix()}"] = source.read_bytes()
     local = {f"plugins/hpm/{key}": value for key, value in plugin.items()}
     local[marketplace] = catalog

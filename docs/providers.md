@@ -29,7 +29,9 @@ Include the repository URL and pointers to objectives, instructions, approved de
 
 ## Native work
 
-Use [routing](routing.md) for selective reads in HPM 0.4. Reuse verified bindings and fetch only relevant records. Validate the affected object and current applicable rules before a write. Do not repeat full discovery for ordinary discussion.
+An instruction-only HPM update with an unchanged provider binding is not native work. Follow upgrade.md without re-discovering providers, listing tasks or validating unchanged state maps. Follow actual project publication policy.
+
+Use [routing](routing.md) for selective reads in HPM 0.4.1. Reuse verified bindings and fetch only relevant records. Validate the affected object and current applicable rules before a write. Do not repeat full discovery for ordinary discussion.
 
 List project issues before creating a task. Reuse a unique title and matching description. Verify the project, team, owner and current revision before writing. Map backlog, ready, in progress, done and optional review/blocked to distinct active native state IDs. Ask for an explicit mapping if names differ; persist it in schema 2. Do not override a saved mapping. A missing optional state cannot be selected; record evidence without changing to an unrelated native state. Only done can use a completed state. Exclude canceled and duplicate states. Require acceptance before done.
 

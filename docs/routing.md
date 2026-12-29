@@ -1,6 +1,6 @@
 # Context loading and role selection
 
-HPM 0.4 uses progressive disclosure. Classify the user's actual intent before
+HPM 0.4.1 uses progressive disclosure. Classify the user's actual intent before
 loading a workflow or connecting to any provider. A question in a project
 chat does not by itself initiate project work.
 
@@ -13,7 +13,11 @@ chat does not by itself initiate project work.
 | Look up current requirements, task status, priority or decision | The relevant Linear record and useful linked evidence |
 | Inspect or implement code | Relevant local files/Git state or GitHub; Linear for task scope and acceptance as needed |
 | Edit a Figma design | Verified design authorization, relevant task, current Figma target and applicable rules |
-| Connect, explicitly recover missing context, upgrade or resolve conflicting identity | Full binding and native-provider verification |
+| Connect, explicitly recover missing context or resolve conflicting identity | Full binding and native-provider verification |
+| Explicit HPM update | Target release, affected entry files and applicable publication policy only; see upgrade.md |
+
+For an instruction-only update, use the targeted update workflow before any
+context recovery. No routine Linear or Figma access is needed.
 
 With a verified project binding and sufficient current session context, fetch
 only the named object, missing section or material change. Reuse previously

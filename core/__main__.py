@@ -37,7 +37,7 @@ def parser():
     generate.add_argument("--write", action="store_true", help="apply the previewed local files")
     for name in ("reconcile", "upgrade"):
         review = commands.add_parser(name, help="offline instruction inventory" if name == "reconcile"
-                                     else "preview or apply a local HPM 0.4 upgrade")
+                                     else "preview or apply a local HPM 0.4.1 update")
         review.add_argument("--project-dir", required=True)
         review.add_argument("--source", action="append", default=[], help="extra project-relative Markdown path")
         if name == "upgrade":

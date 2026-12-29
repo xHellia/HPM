@@ -76,6 +76,10 @@ def read(root, relative):
 
 def template(binding):
     name = {"0.4": "agent.md", "0.3": "agent-0.3.md"}.get(binding.protocol_version, "agent-legacy.md")
+    return render_template(binding, name)
+
+
+def render_template(binding, name):
     return (TEMPLATES / name).read_bytes().replace(b"@REPOSITORY@", binding.repository.encode())
 
 
@@ -100,6 +104,10 @@ def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
     for target in targets:
         path = TARGETS[target]
         before = read(root, path)
+        # A patch update is explicit, even though the protocol version is unchanged.
+        if (binding.protocol_version == "0.4" and before is not None
+                and managed(before, render_template(binding, "agent-0.4.0.md")) == before):
+            continue
         after = managed(before, body)
         if before != after:
             changes.append(Change(path, before, after))

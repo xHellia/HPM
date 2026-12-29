@@ -16,7 +16,7 @@ tools and permissions.
   authoritative instructions; keep existing safety, approval, build, PR/CI and
   design rules. General product knowledge belongs in Linear.
 - `AGENTS.md` is the default local agent entry point. HPM generates a marked,
-  checksummed section from `templates/agent.md` for 0.4, `templates/agent-0.3.md` for 0.3 or `templates/agent-legacy.md` for 0.1/0.2; existing text outside it is
+  checksummed section from `templates/agent.md` for release 0.4.1 (protocol 0.4), or retain the already-installed 0.4.0 template from `templates/agent-0.4.0.md` until an explicit update, `templates/agent-0.3.md` for 0.3 or `templates/agent-legacy.md` for 0.1/0.2; existing text outside it is
   preserved byte-for-byte. `.hpm/chatgpt.md` is the generated cloud entry point.
   Claude and Gemini text entry points are optional outputs with the same content;
   their runtime loading behavior has not been verified.
@@ -70,13 +70,9 @@ apply the patch, stop at preview and let a capable client perform the write.
 
 ## Updates and removal
 
-Use [upgrade.md](upgrade.md) for explicit upgrades and instruction reconciliation.
-The instructions command respects the current binding. Installing HPM 0.4
-does not upgrade an existing project. The offline upgrade command and a
-separate review of project-owned instructions cover different parts of migration.
+Use [upgrade.md](upgrade.md) for explicit targeted updates and [reconciliation.md](reconciliation.md) for a separately requested audit. The instructions command respects the current binding and preserves an already-generated 0.4.0 block on routine generation. Installing HPM 0.4.1 does not update an existing project.
 
-Preview the updated generated sections, check protocol and schema compatibility,
-and get approval before changing shared instructions. Keep managed-block hashes
+Preview the updated generated sections and check protocol and schema compatibility. An explicit update request authorizes mechanical changes subject to project publication policy. Keep managed-block hashes
 and user-authored text intact. A changed managed body is a conflict, not blanket
 permission to overwrite it. Uninstalling a plugin never deletes project data.
 To detach, review and remove only the HPM-managed sections and binding if

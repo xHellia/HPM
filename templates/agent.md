@@ -1,7 +1,7 @@
-# HPM 0.4 · project workflow
+# HPM 0.4.1 · project workflow
 
 Project repository: https://github.com/@REPOSITORY@
-Protocol: https://github.com/xHellia/HPM/tree/v0.4.0
+Protocol: https://github.com/xHellia/HPM/tree/v0.4.1
 
 Before project work, classify the request and respect applicable project rules.
 For conversation, advice or supplied material, use the available context;
@@ -14,5 +14,8 @@ Before writing, verify the target, current task or artifact revision,
 ownership and applicable rules. Record actual work and next steps in Linear.
 Done requires owner acceptance. Preserve safety, PR/CI and design policies.
 
-For an explicit HPM update, check the official stable release and follow its
-docs/upgrade.md. Reuse an existing upgrade PR. Never migrate implicitly.
+For an explicit HPM update, resolve the target stable release first and use
+its docs/upgrade.md. Update only affected instructions and version pins.
+Do not run recovery, an audit, Linear/Figma queries, app builds or extra
+PR/CI workflows solely for an update; follow actual project requirements.
+Never migrate implicitly.

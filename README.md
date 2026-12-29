@@ -7,7 +7,7 @@ local Codex and other compatible clients. Each client recovers the current task,
 decisions and handoff from the project's own tools. No central HPM database is
 required.
 
-[Download HPM 0.4](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Upgrade guide](docs/upgrade.md)
+[Download HPM 0.4.1](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Upgrade guide](docs/upgrade.md)
 
 ## Where project information lives
 
@@ -57,9 +57,10 @@ not activate project instructions. See [client setup and verification](docs/pilo
   the next step in Linear. Distinguish local work from published changes.
   Mark work Done after owner acceptance.
 - **Update HPM.** Ask “Update the HPM protocol” or “Обнови протокол HPM”.
-  The agent checks the stable release and any pending upgrade, compares
-  existing rules, and prepares one reviewed change under project policy.
-  The next client verifies the same result. See [upgrades](docs/upgrade.md).
+  The agent resolves the target release and changes only affected HPM entry
+  files and necessary version pins. Same-protocol patches leave the binding
+  unchanged; no routine Linear/Figma access or audit. Follow actual project
+  publication requirements. See [upgrades](docs/upgrade.md).
 
 ## Context on demand and roles
 
@@ -68,7 +69,7 @@ querying project providers. When live project work needs more information,
 read the appropriate Linear task/document, relevant repository files or
 Figma node. Reuse already verified session context. Revalidate affected
 resources before writes; recover full context for connection, missing identity,
-conflicts and upgrades.
+conflicts. Instruction updates have their own targeted workflow.
 
 HPM routes by intent to six optional roles based on BMAD: Business Analyst
 (Mary), Product Manager (John), Product Owner (Sofia), UX Designer (Sally),
@@ -87,7 +88,7 @@ See [context routing and roles](docs/routing.md).
 | `.hpm/chatgpt.md` | Generated cloud entry point |
 
 The [instruction generator](docs/customization.md) preserves text outside its
-managed sections. The [reconciliation review](docs/upgrade.md) distinguishes
+managed sections. The [reconciliation review](docs/reconciliation.md) distinguishes
 redundancy from stricter project rules. Project-owned text stays in place until
 its proposed consolidation is approved. Keep credentials out of project files.
 
