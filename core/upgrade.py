@@ -12,7 +12,7 @@ from .model import Binding, Failure, repository_name, require
 
 CONFIG = ".hpm/project.yaml"
 RULES = ".hpm/rules.md"
-RELEASE = "0.4.1"
+RELEASE = "0.5.0"
 UPDATE_SOURCES = (*TARGETS.values(), RULES)
 AUDIT_SOURCES = (*UPDATE_SOURCES, "docs/PROJECT_BOOTSTRAP.md", "docs/ENGINEERING_GOVERNANCE.md")
 TOPICS = {
@@ -23,7 +23,7 @@ TOPICS = {
     "engineering": r"\b(?:git|ci|pr|lint|apk)\b|сборк|тесты",
     "safety": r"safety|security|privacy|безопасн|конфиденц",
 }
-PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.(?:[123]\b|4\.0\b)", re.I)
+PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.[1234]\b", re.I)
 
 
 def snapshot(root, extra, *, audit=False):
@@ -93,7 +93,7 @@ def update_config(raw, target):
     start, end = node.start_mark.index, node.end_mark.index
     value = text[start:end]
     source = node.value
-    require(source in ("0.2", "0.3") and value in (source, f"'{source}'", f'"{source}"'),
+    require(source in ("0.2", "0.3", "0.4") and value in (source, f"'{source}'", f'"{source}"'),
             "Review nonstandard version encoding manually")
     new = (text[:start] + value.replace(source, target.protocol_version) + text[end:]).encode()
     require(Binding.load(new) == target, "Unexpected change to binding")
@@ -107,16 +107,16 @@ def prepare(files, repo):
     require(repository_name(repo).casefold() == current.repository.casefold(), "Wrong project repository")
     require(current.workflow_states is not None, "Review a schema-2 mapping first", Failure.UNSUPPORTED)
     require(files[RULES] is not None, "Missing project rules. Restore or review before upgrading")
-    target = replace(current, protocol_version="0.4")
+    target = replace(current, protocol_version="0.5")
     changes = []
     for client, path in TARGETS.items():
         old = files[path]
         marked = old is not None and (b"HPM:BEGIN" in old or b"HPM:END" in old)
         if client not in DEFAULT_TARGETS and not marked:
             continue
-        new = managed(old, template(target))
+        new = managed(old, template(target, client))
         if marked and new != old:
-            previous = [template(replace(target, protocol_version=v)) for v in ("0.2", "0.3")]
+            previous = [template(replace(target, protocol_version=v)) for v in ("0.2", "0.3", "0.4")]
             previous.append(render_template(target, "agent-0.4.0.md"))
             require(any(managed(old, body) == old for body in previous),
                     f"Unknown managed template in {path}. Review manually")
@@ -145,7 +145,7 @@ def run(root, extra=(), *, repo=None, write=False, reviewed=None, diff=False):
         expected = {**files, **{c.path: c.after for c in changes}}
         require(snapshot(root, extra) == expected, "Files changed during upgrade. Inspect before retry")
         require(not prepare(expected, repo)[1], "Upgrade readback failed")
-    return {"from_protocol": current.protocol_version, "to_protocol": "0.4",
+    return {"from_protocol": current.protocol_version, "to_protocol": "0.5",
             "target_release": RELEASE, "repository": current.repository, "review_sha256": signature,
             "applied_locally": bool(write and changes), "published": False,
             "changes": [{**c.summary(), **({"diff": c.diff()} if diff else {})} for c in changes],

@@ -74,13 +74,19 @@ def read(root, relative):
     return path.read_bytes()
 
 
-def template(binding):
-    name = {"0.4": "agent.md", "0.3": "agent-0.3.md"}.get(binding.protocol_version, "agent-legacy.md")
+def template(binding, client="agents"):
+    if binding.protocol_version == "0.5":
+        name = "agent-cloud.md" if client == "chatgpt" else "agent.md"
+    else:
+        name = {"0.4": "agent-0.4.1.md", "0.3": "agent-0.3.md"}.get(
+            binding.protocol_version, "agent-legacy.md")
     return render_template(binding, name)
 
 
 def render_template(binding, name):
-    return (TEMPLATES / name).read_bytes().replace(b"@REPOSITORY@", binding.repository.encode())
+    return ((TEMPLATES / name).read_bytes()
+            .replace(b"@REPOSITORY@", binding.repository.encode())
+            .replace(b"@CONTEXT_ID@", binding.context_document_id.encode()))
 
 
 def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
@@ -97,7 +103,6 @@ def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
             "Expected .hpm directory")
     require(targets and len(set(targets)) == len(targets) and set(targets) <= set(TARGETS),
             "Invalid instruction targets", Failure.INVALID)
-    body = template(binding)
     changes = []
     if config is None:
         changes.append(Change(".hpm/project.yaml", None, selected))
@@ -108,7 +113,7 @@ def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
         if (binding.protocol_version == "0.4" and before is not None
                 and managed(before, render_template(binding, "agent-0.4.0.md")) == before):
             continue
-        after = managed(before, body)
+        after = managed(before, template(binding, target))
         if before != after:
             changes.append(Change(path, before, after))
     if read(root, ".hpm/rules.md") is None:

@@ -21,6 +21,6 @@ Persist the explicit workflow mapping for schema 2; review/blocked may remain
 unmapped. Stop on incomplete discovery, missing access, invalid configuration
 or conflicting backlink. Never repair an existing binding automatically.
 
-After publication verify the native IDs and generated files. Apply the cloud
+After publication verify the native IDs and generated files. For protocol 0.5 synchronize the existing Linear HPM Context cloud binding using the targeted sync-cloud command in upgrade.md. Preserve existing context text and add only relevant cloud product rule pointers. Apply the cloud
 entry point through supported project settings; report pending activation if
 the host cannot apply it. Do not introduce Notion or a duplicate knowledge store.

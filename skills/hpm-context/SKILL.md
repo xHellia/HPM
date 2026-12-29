@@ -10,7 +10,7 @@ a provider. If the user needs current status, fetch the relevant Linear
 record. If identity or applicable rules are missing, follow providers.md
 to recover the published binding, native IDs, relevant instructions and
 context index. Use directly linked tasks, latest handoff and decisions.
-Read GitHub evidence when it matters for the task. Choose partial reads;
+Local clients read GitHub evidence only when it matters for implementation; cloud uses the separate Linear-only workflow. Choose partial reads;
 avoid all-task histories and repeating stable data. Reuse verified context
 in the session until a relevant change or uncertainty requires refresh.
 Before mutations, verify affected native objects and current constraints.
