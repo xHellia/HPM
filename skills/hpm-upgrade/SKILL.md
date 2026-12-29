@@ -1,28 +1,19 @@
 ---
 name: hpm-upgrade
-description: Perform a targeted HPM update in an existing project or, separately, an explicitly requested instruction audit. Use for "обнови протокол HPM" or "обнови HPM".
+description: Perform a local targeted HPM update or a separately requested audit.
 ---
-# Update HPM
+# Local update
 
-For an explicit update, check the requested stable release (latest stable if
-unspecified) first and use that tagged release's upgrade.md and compatible
-tool/template. The target guide governs the update. Do not first run
-hpm-context, hpm-connect, full provider discovery or reconciliation.
+Resolve the target stable release first and follow its upgrade.md. Do not
+run context recovery or a routine instruction audit. HPM 0.5 keeps schema 2.
+Preview and update only the version scalar, managed entry points and necessary
+active version pins. Preserve existing IDs, mapping and project-owned rules.
+Use actual publication policy; no extra task, build or CI by default.
 
-HPM 0.4.1 uses the same schema 2/protocol 0.4. Resolve the selected
-repository and existing binding. Read only affected instructions and
-applicable publication rules. For an ordinary update, never query Linear
-or Figma unless an actual blocker, explicit scope or project rule demands
-it. Update only HPM-managed sections, necessary version scalar and
-unambiguous active version pins. Preserve other project-owned text and
-native IDs. Preview and apply with the guarded local CLI or equivalent
-cloud patch. The explicit request authorizes the mechanical update subject
-to project policy. Do not create tasks, run audits, rebuild apps, run extra
-tests or force PR/CI unless the user or applicable project rule requires
-them. Reuse a matching update if it exists; stop when already current.
-Report changed files, published/local result and pending checks or host
-activation. Never upgrade on reconnect.
-
-For an explicitly requested instruction audit or reconciliation, use the
-coordinator's references/reconciliation.md instead. Do not combine it with
-a routine update.
+After publishing the protocol 0.5 binding, synchronize the existing HPM Context
+projection once through sync-cloud. No duplicate Linear document. Provide the
+owner the generated short cloud instructions with the context link/ID. Report
+pending activation; do not open unrelated records or claim cloud activation.
+Repeated updates stop when the affected files and projection are current.
+Cloud clients request local work instead of updating repositories.
+For explicit reconciliation use references/reconciliation.md only.

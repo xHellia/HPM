@@ -1,8 +1,8 @@
-# Context loading and role selection
+# Local context loading and optional roles
 
-HPM 0.4.1 uses progressive disclosure. Classify the user's actual intent before
+HPM 0.5 uses progressive disclosure. Classify the user's actual intent before
 loading a workflow or connecting to any provider. A question in a project
-chat does not by itself initiate project work.
+chat does not by itself initiate project work. Cloud clients follow cloud-linear.md and never access repositories or technical integrations.
 
 ## Choose the smallest sufficient context
 
@@ -16,8 +16,7 @@ chat does not by itself initiate project work.
 | Connect, explicitly recover missing context or resolve conflicting identity | Full binding and native-provider verification |
 | Explicit HPM update | Target release, affected entry files and applicable publication policy only; see upgrade.md |
 
-For an instruction-only update, use the targeted update workflow before any
-context recovery. No routine Linear or Figma access is needed.
+For an update use the targeted local workflow before context recovery. Synchronize the precise existing cloud context once after protocol 0.5 publication, without broad provider reads.
 
 With a verified project binding and sufficient current session context, fetch
 only the named object, missing section or material change. Reuse previously
@@ -53,8 +52,7 @@ create tasks or write handoffs for ordinary conversation.
 
 ## Roles
 
-Choose the best role by intent; a single agent may perform several roles
-sequentially. Switch on user request or when the next activity changes.
+Load a role reference only on request or when useful; one agent can use several perspectives sequentially. Do not classify or announce a role for every message. Switch on user request or when the next activity changes.
 Roles are perspectives with focused workflows, never additional permissions,
 mandatory personas, separate model calls or new Linear team members. Load the
 selected role reference only when it helps the work. In a package, these files

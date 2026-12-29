@@ -1,6 +1,6 @@
-# Optional design workflow
+# Optional local design workflow
 
-Figma is a native optional design service, not a mandatory HPM dependency.
+For HPM cloud work discuss supplied visual material; native technical/design work belongs to the local client. Figma is a native optional design service, not a mandatory HPM dependency.
 The current Python binding still has `providers.design: none`; no Figma API
 adapter or automatic Figma file validation is implemented. A project may opt
 into the connector-driven design workflow in `.hpm/rules.md`, naming its

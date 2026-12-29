@@ -16,12 +16,13 @@ tools and permissions.
   authoritative instructions; keep existing safety, approval, build, PR/CI and
   design rules. General product knowledge belongs in Linear.
 - `AGENTS.md` is the default local agent entry point. HPM generates a marked,
-  checksummed section from `templates/agent.md` for release 0.4.1 (protocol 0.4), or retain the already-installed 0.4.0 template from `templates/agent-0.4.0.md` until an explicit update, `templates/agent-0.3.md` for 0.3 or `templates/agent-legacy.md` for 0.1/0.2; existing text outside it is
-  preserved byte-for-byte. `.hpm/chatgpt.md` is the generated cloud entry point.
+  checksummed section for the bound protocol. Protocol 0.5 uses agent.md for
+  local clients and agent-cloud.md for .hpm/chatgpt.md. Earlier canonical
+  templates remain available for compatible migration. Existing text outside
+  managed blocks is preserved byte-for-byte.
   Claude and Gemini text entry points are optional outputs with the same content;
   their runtime loading behavior has not been verified.
-- Cloud project instructions should direct the client to the same repository and
-  HPM protocol. Apply the generated cloud entry point using the host's actual
+- Cloud project instructions should use HPM and the exact existing Linear context document link or ID. The cloud client must never read the repository; its generated template is separate. Apply the generated cloud entry point using the host's actual
   project settings or supported mechanism. If it is not writable, report that
   activation still requires the owner. A local file or installed skill alone
   does not prove cloud project configuration or automatic invocation.
@@ -40,7 +41,7 @@ python -m core instructions --project-dir /path/to/project --write
 python -m core instructions --project-dir /path/to/project --client agents --client chatgpt --client claude --client gemini
 ```
 
-Select the intended repository and verify the native binding before use. The
+Select the intended repository for local generation and verify the native binding before use. The
 generator is offline and needs no tokens. It reads the local binding, previews
 paths and hashes, and only writes on explicit authorization. It creates missing
 rules as a scaffold, never rewrites them. A modified or malformed managed block,
@@ -70,7 +71,7 @@ apply the patch, stop at preview and let a capable client perform the write.
 
 ## Updates and removal
 
-Use [upgrade.md](upgrade.md) for explicit targeted updates and [reconciliation.md](reconciliation.md) for a separately requested audit. The instructions command respects the current binding and preserves an already-generated 0.4.0 block on routine generation. Installing HPM 0.4.1 does not update an existing project.
+Use [upgrade.md](upgrade.md) for explicit targeted updates and [reconciliation.md](reconciliation.md) for a separately requested audit. The instructions command respects the current binding and preserves an already-generated 0.4.0 block on routine generation. Installing HPM 0.5 does not update an existing project. The explicit local upgrade synchronizes the existing Linear context after publishing.
 
 Preview the updated generated sections and check protocol and schema compatibility. An explicit update request authorizes mechanical changes subject to project publication policy. Keep managed-block hashes
 and user-authored text intact. A changed managed body is a conflict, not blanket

@@ -2,115 +2,84 @@
 
 **Different agents. Same project. Shared context.**
 
-HPM is an open protocol for working on the same project across cloud ChatGPT,
-local Codex and other compatible clients. Each client recovers the current task,
-decisions and handoff from the project's own tools. No central HPM database is
-required.
+HPM is an open protocol for cloud product planning and local implementation
+using independent projects' existing tools. It has no central registry or
+server.
 
-[Download HPM 0.4.1](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Upgrade guide](docs/upgrade.md)
+[Download HPM 0.5](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Update](docs/upgrade.md)
 
-## Where project information lives
+## Shared workflow
 
-| Source | Responsibility |
+| Client | Responsibility |
 | --- | --- |
-| GitHub | Code, architecture, engineering documentation, tests, CI and the published project configuration |
-| Linear | Project context, requirements, decisions, tasks, acceptance and handoffs |
-| Figma (optional) | Design files, components and visual references through an authorized host connector |
+| Cloud ChatGPT | Discuss ideas, requirements, decisions, tasks and reported results through Linear. No GitHub calls. |
+| Local Codex | Implement and verify tasks, manage code and publication, use optional project integrations; hand off through Linear. |
 
-The project keeps its native IDs and access controls. HPM uses the existing
-GitHub and Linear connections. The optional Figma workflow needs separate
-access. The Python CLI has no built-in Figma adapter.
+Discuss supplied material directly. Read only needed records for current facts
+or authorized changes. Technical reports and acceptance are distinct. Roles
+are optional and loaded when useful. Native IDs, permissions and owner decisions
+remain with the project.
 
 ## Install
 
-Choose a package from the [latest release](https://github.com/xHellia/HPM/releases/latest).
+Choose an archive from the latest release.
 
 | Archive | Use |
 | --- | --- |
-| `hpm-codex.zip` | Local Codex marketplace including the plugin, eight skills and Python CLI |
-| `hpm-native-chatgpt.zip` | Native plugin package for eligible ChatGPT accounts |
-| `hpm-chatgpt.zip` | Standalone cloud skill with the workflows and references |
-| `hpm-plugin.zip` | Portable plugin with a root manifest and local CLI |
+| hpm-codex.zip | Local Codex marketplace with technical workflows and CLI |
+| hpm-plugin.zip | Portable local plugin and CLI |
+| hpm-native-chatgpt.zip | Native cloud plugin with Linear only |
+| hpm-chatgpt.zip | Standalone Linear-only cloud skill |
 
-For Codex, extract the marketplace archive into a persistent directory and run
-the following commands there. Keep the catalog ID for compatibility.
+For Codex extract the marketplace archive into a persistent directory:
 
-```sh
-codex plugin marketplace add .
-codex plugin add hpm@hpm-pilot
-codex plugin list --marketplace hpm-pilot
-```
+    codex plugin marketplace add .
+    codex plugin add hpm@hpm-pilot
+    codex plugin list --marketplace hpm-pilot
 
-For ChatGPT, install the supported package and connect GitHub and Linear.
-Apply the generated cloud instructions through the project's settings where
-supported. Verify the result in a new chat. Plugin installation alone does
-not activate project instructions. See [client setup and verification](docs/pilot.md).
+For ChatGPT install the cloud skill/plugin and connect Linear. After local
+setup or update, apply the generated cloud entry point through supported
+project settings. A persistent context link/ID is the practical binding:
 
-## Start working
+    В проекте используется протокол HPM
+    HPM Context: <Linear document link or ID>
 
-- **Connect a project.** Give the agent the repository URL. It checks for an
-  existing binding and verifies the project by native IDs. For an existing
-  unbound project, start with a [read-only audit](docs/adoption.md).
-- **Resume work.** Ask the agent to recover the project context and next step.
-  It restores missing identity and task context, reading only relevant records.
-- **Hand off a task.** Record actual changes, checks, unresolved issues and
-  the next step in Linear. Distinguish local work from published changes.
-  Mark work Done after owner acceptance.
-- **Update HPM.** Ask “Update the HPM protocol” or “Обнови протокол HPM”.
-  The agent resolves the target release and changes only affected HPM entry
-  files and necessary version pins. Same-protocol patches leave the binding
-  unchanged; no routine Linear/Figma access or audit. Follow actual project
-  publication requirements. See [upgrades](docs/upgrade.md).
+Actual host invocation and automatic identity from a single generic phrase
+remain to be verified in use. No need to give the link in each chat.
 
-## Context on demand and roles
+## Work
 
-Discuss a screenshot, brainstorm or ask a question without automatically
-querying project providers. When live project work needs more information,
-read the appropriate Linear task/document, relevant repository files or
-Figma node. Reuse already verified session context. Revalidate affected
-resources before writes; recover full context for connection, missing identity,
-conflicts. Instruction updates have their own targeted workflow.
+- Local Codex connects/adopts the project, verifies native bindings and
+  publishes the generated instructions and existing Linear context projection.
+- Cloud ChatGPT plans work directly in Linear; bounded task search precedes
+  authorized task creation. Local Codex implements and leaves HPM handoff.
+- Both use the latest relevant task and handoff. Cloud never opens repository
+  evidence. Owner acceptance is required for Done.
+- To update HPM, request the local client to follow the stable release guide.
+  No ordinary upgrade triggers an audit or extra CI/build. Synchronize the
+  existing cloud binding once for the 0.5 migration.
 
-HPM routes by intent to six optional roles based on BMAD: Business Analyst
-(Mary), Product Manager (John), Product Owner (Sofia), UX Designer (Sally),
-System Architect (Winston) and Developer (Amelia). Ask for a role directly
-or let the coordinator select it. The same client can switch roles without
-additional agent calls. Owner acceptance and native project policy still apply.
-See [context routing and roles](docs/routing.md).
+## Project files and context
 
-## Project files
-
-| File | Purpose |
+| Resource | Purpose |
 | --- | --- |
-| [`.hpm/project.yaml`](examples/project-v2.yaml) | Protocol version, providers, native IDs and workflow states |
-| `.hpm/rules.md` | Project-specific constraints and pointers to authoritative rules |
-| `AGENTS.md` | Local instructions with a checksum-protected HPM section |
-| `.hpm/chatgpt.md` | Generated cloud entry point |
+| .hpm/project.yaml | Schema 2, protocol and native binding |
+| .hpm/rules.md | Project-specific engineering and safety constraints |
+| AGENTS.md | Local entry point |
+| .hpm/chatgpt.md | Short cloud entry point with native context pointer |
+| Linear HPM Context | Cloud-readable binding, product rules and work links |
 
-The [instruction generator](docs/customization.md) preserves text outside its
-managed sections. The [reconciliation review](docs/reconciliation.md) distinguishes
-redundancy from stricter project rules. Project-owned text stays in place until
-its proposed consolidation is approved. Keep credentials out of project files.
+The generator preserves user text outside managed sections. Use the
+[upgrade guide](docs/upgrade.md), [cloud workflow](docs/cloud-linear.md),
+[adoption](docs/adoption.md) and [explicit reconciliation](docs/reconciliation.md).
+Keep project credentials out of shared content.
 
-## Build and verify
+## Build
 
-Use Python 3.10+ in a virtual environment from the source root.
+    python -m pip install -r requirements.txt
+    python -m unittest discover -s tests
+    python tools/package.py
 
-```sh
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python -m core --help
-python tools/package.py
-```
-
-The build produces four archives in `dist/`. The CI matrix runs automated
-tests and packaging on Linux and Windows. Provider tests use simulated data.
-Verify live client permissions, host activation and project-specific behavior
-separately. Coordinate one writer across clients. Local writes across multiple
-files and cross-service updates are not atomic.
-
-## Further reading
-
-[Provider contracts](docs/providers.md) · [Design workflow](docs/design.md) ·
-[Roadmap and verification scope](docs/roadmap.md) · [Changelog](CHANGELOG.md) ·
-[Contributor instructions](AGENTS.md) · [MIT license](LICENSE)
+The standard automated suite and four archives verify packaged behavior;
+live host behavior and permissions require actual project work. See
+[roadmap](docs/roadmap.md), [changelog](CHANGELOG.md) and [license](LICENSE).

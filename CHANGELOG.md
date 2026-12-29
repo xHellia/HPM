@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/xHellia/HPM/releases/tag/v0.5.0) — 2026-12-29
+
+- Separate Linear-only cloud entry point from local engineering workflows.
+- Keep an explicit persistent Linear HPM Context pointer and minimal cloud binding.
+- Use bounded scoped duplicate search; no full task scan for ordinary creation.
+- Preserve schema 2, IDs, history, state mapping and user-owned instructions.
+- Keep standard automated verification; defer real client acceptance to project use.
+
 ## [0.4.1](https://github.com/xHellia/HPM/releases/tag/v0.4.1) — 2026-12-29
 
 - Separate the targeted update workflow from project recovery and instruction audits.

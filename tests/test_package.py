@@ -50,17 +50,18 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(json.loads(native.read("plugin.json"))["version"], manifest["version"])
             for name in portable.namelist():
                 self.assertEqual(portable.read(name), codex.read("plugins/hpm/" + name))
-            self.assertEqual(
-                sorted(n for n in portable.namelist() if n.endswith("/SKILL.md")),
-                sorted(n for n in native.namelist() if n.endswith("/SKILL.md")),
-            )
-            self.assertEqual(len([n for n in native.namelist() if n.endswith("/SKILL.md")]), 8)
-            for ref in ("routing", "analyst", "pm", "po", "ux", "architect", "developer", "agent-0.3", "agent-0.4.0", "reconciliation"):
+            self.assertEqual([n for n in native.namelist() if n.endswith("/SKILL.md")],
+                             ["skills/hpm/SKILL.md"])
+            self.assertEqual(native.read("skills/hpm/SKILL.md"), cloud.read("hpm/SKILL.md"))
+            self.assertNotEqual(portable.read("skills/hpm/SKILL.md"), native.read("skills/hpm/SKILL.md"))
+            self.assertEqual(set(json.loads(native.read(".app.json"))["apps"]), {"linear"})
+            for ref in ("routing", "analyst", "pm", "po", "ux", "architect", "developer", "agent-0.3", "agent-0.4.0", "agent-0.4.1", "agent-cloud", "cloud-linear", "reconciliation"):
                 self.assertIn(f"skills/hpm/references/{ref}.md", portable.namelist())
-            for name in portable.namelist():
-                if name.startswith("skills/hpm/references/"):
-                    self.assertEqual(portable.read(name), cloud.read(name.replace("skills/hpm/", "hpm/")))
-                    self.assertEqual(portable.read(name), native.read(name))
+            for ref in ("cloud-linear.md", "task.md", "handoff.md"):
+                name = "skills/hpm/references/" + ref
+                self.assertEqual(portable.read(name), cloud.read(name.replace("skills/hpm/", "hpm/")))
+                self.assertEqual(portable.read(name), native.read(name))
+            self.assertNotIn("skills/hpm/references/upgrade.md", native.namelist())
             self.assertEqual(portable.read("LICENSE"), cloud.read("hpm/LICENSE"))
             self.assertEqual(portable.read("LICENSE"), native.read("LICENSE"))
             self.assertNotIn(".app.json", portable.namelist())

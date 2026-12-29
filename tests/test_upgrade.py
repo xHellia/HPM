@@ -51,7 +51,7 @@ class ProjectUpgrade(unittest.TestCase):
         self.assertIn("diff", report["changes"][0])
         self.assertFalse(report["published"])
         self.assertTrue(self.preview(write=True, reviewed=report["review_sha256"])["applied_locally"])
-        self.assertEqual(self.config.read_bytes(), self.raw.replace(b'"0.2"', b'"0.4"'))
+        self.assertEqual(self.config.read_bytes(), self.raw.replace(b'"0.2"', b'"0.5"'))
         self.assertEqual(Binding.load(self.config.read_bytes()), BINDING)
         self.assertTrue(self.agents.read_bytes().startswith(self.user))
         self.assertTrue(self.agents.read_bytes().endswith(b"Appendix\r\n"))
@@ -72,33 +72,34 @@ class ProjectUpgrade(unittest.TestCase):
         self.assertTrue(self.agents.read_bytes().startswith(self.user))
         self.assertEqual(self.preview()["changes"], [])
 
-    def test_patch_update_stays_targeted_and_keeps_binding_bytes(self):
+    def test_04_update_stays_targeted_and_keeps_binding_fields(self):
         raw = self.raw.replace(b"0.2", b"0.4")
         self.config.write_bytes(raw)
-        prior = instructions.render_template(BINDING, "agent-0.4.0.md")
+        prior = instructions.render_template(BINDING, "agent-0.4.1.md")
         self.agents.write_bytes(instructions.managed(self.user, prior))
         cloud = self.root / ".hpm/chatgpt.md"
         cloud.write_bytes(instructions.managed(None, prior))
         self.assertEqual(instructions.plan(self.root), [])
-        self.rules.write_bytes(b"Use HPM 0.4.0\nNo change to safety rules.\n")
+        self.rules.write_bytes(b"Use HPM 0.4.1\nNo change to safety rules.\n")
         rules = self.rules.read_bytes()
         (self.root / "docs").mkdir()
         # A full audit would read this unrelated conventional document and fail.
         (self.root / "docs/PROJECT_BOOTSTRAP.md").mkdir()
         with patch.object(upgrade, "inventory", side_effect=AssertionError("unexpected audit")):
             report = self.preview(diff=True)
-            self.assertEqual(report["target_release"], "0.4.1")
-            self.assertEqual(report["from_protocol"], report["to_protocol"])
+            self.assertEqual(report["target_release"], "0.5.0")
+            self.assertEqual((report["from_protocol"], report["to_protocol"]), ("0.4", "0.5"))
             self.assertEqual([c["path"] for c in report["changes"]],
-                             ["AGENTS.md", ".hpm/chatgpt.md"])
+                             ["AGENTS.md", ".hpm/chatgpt.md", upgrade.CONFIG])
             self.assertEqual(report["version_pin_candidates"], [{"path": upgrade.RULES, "line": 1}])
             self.preview(write=True, reviewed=report["review_sha256"])
             self.assertEqual(self.preview()["changes"], [])
-        self.assertEqual(self.config.read_bytes(), raw)
+        self.assertEqual(self.config.read_bytes(), raw.replace(b'"0.4"', b'"0.5"'))
         self.assertEqual(self.rules.read_bytes(), rules)
         self.assertTrue(self.agents.read_bytes().startswith(self.user))
-        self.assertIn(b"/tree/v0.4.1", self.agents.read_bytes())
-        self.assertIn(b"/tree/v0.4.1", cloud.read_bytes())
+        self.assertIn(b"/tree/v0.5.0", self.agents.read_bytes())
+        self.assertIn(b"HPM Context in Linear (document ID): d.", cloud.read_bytes())
+        self.assertNotIn(b"github.com", cloud.read_bytes())
 
     def test_reconcile_before_adoption_without_leaking_contents(self):
         self.config.unlink()
@@ -136,7 +137,7 @@ class ProjectUpgrade(unittest.TestCase):
         for path in ("../outside.md", "/root.md", "C:/foo.md", "docs/../file.md", "unknown.md"):
             with self.assertRaises(HPMError):
                 upgrade.run(self.root, [path])
-        for version in (b"0.1", b"0.5", b"0.4.0"):
+        for version in (b"0.1", b"0.6", b"0.4.0"):
             with self.assertRaises(HPMError):
                 Binding.load(self.raw.replace(b"0.2", version))
         legacy = replace(BINDING, workflow_states=None, protocol_version="0.1")
@@ -177,9 +178,8 @@ class ProjectUpgrade(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(json.loads(result.stdout)["review_sha256"], self.preview()["review_sha256"])
         with ZipFile(dist / "hpm-chatgpt.zip") as z:
-            self.assertIn("hpm/references/hpm-upgrade.md", z.namelist())
-            self.assertIn("hpm/references/upgrade.md", z.namelist())
-            self.assertIn("hpm/references/agent-legacy.md", z.namelist())
+            self.assertIn("hpm/references/cloud-linear.md", z.namelist())
+            self.assertNotIn("hpm/references/hpm-upgrade.md", z.namelist())
 
     def test_online_reconnect_preserves_protocol_without_new_records(self):
         import base64
@@ -188,9 +188,9 @@ class ProjectUpgrade(unittest.TestCase):
         api = Providers()
         client = api.client()
         connected = client.connect(REPO, "w", "t", name="Example", approved=True, mapping=MAPPING)
-        self.assertEqual(connected.binding.protocol_version, "0.4")
+        self.assertEqual(connected.binding.protocol_version, "0.5")
         before = list(api.writes)
-        for version in ("0.2", "0.3", "0.4"):
+        for version in ("0.2", "0.3", "0.4", "0.5"):
             bound = replace(connected.binding, protocol_version=version)
             api.config = base64.b64encode(bound.dump()).decode()
             self.assertEqual(api.client().connect(REPO).binding, bound)
@@ -200,9 +200,9 @@ class ProjectUpgrade(unittest.TestCase):
         import yaml
         root = package.ROOT
         version = json.loads((root / "plugin.json").read_text())["version"]
-        self.assertEqual(version, "0.4.1")
-        self.assertEqual(Binding.load((root / "examples/project-v2.yaml").read_bytes()).protocol_version, "0.4")
-        self.assertIn(b"/tree/v0.4.1", instructions.template(BINDING))
+        self.assertEqual(version, "0.5.0")
+        self.assertEqual(Binding.load((root / "examples/project-v2.yaml").read_bytes()).protocol_version, "0.5")
+        self.assertIn(b"/tree/v0.5.0", instructions.template(BINDING))
         readme = (root / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"(?m)^## HPM \d+\.\d+")
         for skill in (root / "skills").glob("*/SKILL.md"):

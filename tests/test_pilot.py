@@ -71,6 +71,13 @@ class Providers:
         elif query.startswith("mutation"):
             operation = re.search(r"\{ (\w+)\(", query)[1]
             result = self.mutate(operation, variables["input"], key)
+        elif "term" in variables:
+            rows = [r for r in self.rows("issues", key)
+                    if variables["term"].casefold() in r["title"].casefold()]
+            rows = deepcopy(rows[:variables["limit"]])
+            for r in rows:
+                r["state"]["type"] = "completed" if r["state"]["id"] == "4" else "started"
+            result = {"project": {"id": key, "issues": {"nodes": rows}}}
         elif "after:" in query:
             field = re.search(r"(\w+)\(first:", query)[1]
             parent = {"issues": "project", "documents": "project", "states": "team", "comments": "issue"}.get(field)
@@ -82,8 +89,12 @@ class Providers:
             result = {field: page}
             if parent:
                 result = {parent: {"id": key, **result}}
+        elif "document(id:" in query:
+            result = {"document": self.documents.get(key)}
+        elif "project(id:" in query:
+            result = {"project": self.projects.get(key)}
         else:
-            result = {"issue": self.issues[key]}
+            result = {"issue": self.issues.get(key)}
         response = {"data": deepcopy(result)}
         if self.denied:
             response["errors"] = [{"extensions": {"code": "FORBIDDEN"}}]

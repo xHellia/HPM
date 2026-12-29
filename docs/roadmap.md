@@ -112,3 +112,17 @@ profiles, richer state policy and machine-readable design bindings remain planne
 - Full reconciliation is requested separately. No Linear or Figma reads, extra
   tasks, app builds or PR/CI workflows by default; keep actual project policy.
 - Verify real client behavior and usage during actual project work.
+
+## HPM 0.5 acceptance
+
+During real project work verify these three scenarios:
+- A new cloud chat uses the persistent HPM Context pointer to get current
+  Linear context; discussion needs no provider calls.
+- Cloud plans a task, local Codex implements and hands off, and a new cloud
+  chat reads the reported result exclusively through Linear.
+- Targeted local migration preserves existing data and can be repeated
+  without writes. No new document or automatic project migration.
+
+No new sandbox or compulsory token measurement. Other behavior requirements
+remain part of the protocol; simulated automation does not prove live host
+usage, connector capabilities or subscription usage.

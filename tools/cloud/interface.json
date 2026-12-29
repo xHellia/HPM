@@ -1,14 +1,18 @@
 {
   "displayName": "Hell Project Manager (HPM)",
   "shortDescription": "Project management protocol",
-  "longDescription": "Connect and manage independent projects through HPM: shared project context, native Linear tasks and documentation, GitHub code and governance, optional Figma design, and cross-agent handoffs. HPM is an open, agent-independent protocol; projects remain in their own resources. The plugin adapts the protocol to ChatGPT and uses your existing authorized connections.",
+  "longDescription": "HPM cloud product work through Linear: brainstorm, recover project context, plan tasks and review local Codex handoffs. Repository access, implementation and technical verification are delegated to the local project client.",
   "developerName": "xHellia",
   "category": "Productivity",
-  "capabilities": ["Interactive", "Read", "Write"],
+  "capabilities": [
+    "Interactive",
+    "Read",
+    "Write"
+  ],
   "defaultPrompt": [
-    "Подключи мой проект по протоколу HPM.",
-    "Восстанови контекст проекта и покажи следующий шаг.",
-    "Проверь текущую задачу и подготовь передачу работы."
+    "На чём остановилась работа в проекте?",
+    "Обсудим идею и требования.",
+    "Подготовь задачу для локального Codex."
   ],
   "logo": "assets/hpm.svg",
   "composerIcon": "assets/hpm.svg"

@@ -37,13 +37,15 @@ def parser():
     generate.add_argument("--write", action="store_true", help="apply the previewed local files")
     for name in ("reconcile", "upgrade"):
         review = commands.add_parser(name, help="offline instruction inventory" if name == "reconcile"
-                                     else "preview or apply a local HPM 0.4.1 update")
+                                     else "preview or apply a local HPM 0.5 update")
         review.add_argument("--project-dir", required=True)
         review.add_argument("--source", action="append", default=[], help="extra project-relative Markdown path")
         if name == "upgrade":
             review.add_argument("--diff", action="store_true")
             review.add_argument("--write", action="store_true", help="apply locally after review")
             review.add_argument("--reviewed", help="review_sha256 from the exact preview")
+    sync = commands.add_parser("sync-cloud", help="preview or update the published Linear HPM Context binding")
+    sync.add_argument("--write", action="store_true")
     commands.add_parser("context").add_argument(
         "--brief", action="store_true", help="return task headers without descriptions")
     commands.add_parser("states")
@@ -100,6 +102,8 @@ def execute(args, workflow=None):
         return result
     if args.command == "audit-existing":
         return workflow.audit_existing(repo, args.workspace, args.team, args.project)
+    if args.command == "sync-cloud":
+        return workflow.sync_cloud(repo, write=args.write)
     if args.command == "context":
         return workflow.context(repo, brief=args.brief)
     if args.command in ("states", "task", "document"):
@@ -107,10 +111,7 @@ def execute(args, workflow=None):
         if args.command == "states":
             return workflow.linear.states(binding.team_id)
         if args.command == "document":
-            documents = workflow.linear.documents(binding.project_id)
-            doc = next((doc for doc in documents if doc.id == identifier(args.id)), None)
-            require(doc, "Document unavailable in this project", Failure.NOT_FOUND)
-            return doc
+            return workflow.linear.document(binding.project_id, identifier(args.id))
         task = workflow.linear.task(binding.project_id, identifier(args.issue))
         handoffs = workflow.linear.handoffs(task.id)
         return {"task": task, "handoffs": handoffs[:1] if args.latest else handoffs}

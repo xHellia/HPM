@@ -4,7 +4,7 @@ from uuid import UUID
 
 from .contracts import Candidate, ProjectRef, repository_urls
 from .http import request
-from .model import Document, Failure, Task, TaskState, identifier, require
+from .model import Document, Failure, HPMError, Task, TaskState, identifier, require
 
 PROJECT = "id name description archivedAt teams(first: 50) { nodes { id } pageInfo { hasNextPage } }"
 DOCUMENT = "id project { id } title content updatedAt archivedAt"
@@ -103,22 +103,29 @@ class Linear:
                 "Verify Linear team membership", Failure.FORBIDDEN)
         return identifier(viewer["id"])
 
+    def project(self, workspace, team, project):
+        row = self._query(f"query($id: String!) {{ project(id: $id) {{ {PROJECT} }} }}",
+                          id=identifier(project))["project"]
+        require(row and row["id"] == project, "Project unavailable", Failure.NOT_FOUND)
+        return self._candidate(row, workspace, team)
+
+    @staticmethod
+    def _candidate(row, workspace, team):
+        lines = (row["description"] or "").splitlines()
+        links = [line.removeprefix("HPM GitHub repository ID ") for line in lines
+                 if line.startswith("HPM GitHub repository ID ")]
+        require(len(links) <= 1, "Multiple repository links in a project", Failure.AMBIGUOUS)
+        urls = repository_urls(row["description"] or "")
+        ref = ProjectRef("linear", workspace, identifier(row["id"]))
+        teams = row["teams"]
+        require(teams.get("pageInfo", {}).get("hasNextPage") is False,
+                "Incomplete project team membership", Failure.UNAVAILABLE)
+        eligible = not row["archivedAt"] and team in {item["id"] for item in teams["nodes"]}
+        return Candidate(ref, links[0] if links else None, eligible, row["name"], urls,
+                         row["description"] or "")
+
     def projects(self, workspace, team):
-        candidates = []
-        for row in self._pages("projects", PROJECT):
-            lines = (row["description"] or "").splitlines()
-            links = [line.removeprefix("HPM GitHub repository ID ") for line in lines
-                     if line.startswith("HPM GitHub repository ID ")]
-            require(len(links) <= 1, "Multiple repository links in a project", Failure.AMBIGUOUS)
-            urls = repository_urls(row["description"] or "")
-            ref = ProjectRef("linear", workspace, identifier(row["id"]))
-            teams = row["teams"]
-            require(teams.get("pageInfo", {}).get("hasNextPage") is False,
-                    "Incomplete project team membership", Failure.UNAVAILABLE)
-            eligible = not row["archivedAt"] and team in {item["id"] for item in teams["nodes"]}
-            candidates.append(Candidate(ref, links[0] if links else None, eligible, row["name"], urls,
-                                        row["description"] or ""))
-        return candidates
+        return [self._candidate(row, workspace, team) for row in self._pages("projects", PROJECT)]
 
     def create_project(self, workspace, team, repo, name):
         candidates = self.projects(workspace, team)
@@ -158,6 +165,13 @@ class Linear:
                 documents.append(document(row))
         return documents
 
+    def document(self, project, doc_id):
+        row = self._query(f"query($id: String!) {{ document(id: $id) {{ {DOCUMENT} }} }}",
+                          id=identifier(doc_id))["document"]
+        require(row and not row["archivedAt"] and row["id"] == doc_id
+                and row["project"]["id"] == project, "Document unavailable in project", Failure.NOT_FOUND)
+        return document(row)
+
     def create_document(self, project, title, content):
         require(not any(doc.title.casefold() == title.casefold() for doc in self.documents(project)),
                 "Document already exists")
@@ -169,7 +183,7 @@ class Linear:
         return result
 
     def update_document(self, expected, content):
-        require(expected in self.documents(expected.project_id), "Document changed")
+        require(self.document(expected.project_id, expected.id) == expected, "Document changed")
         return document(self._write("document", "Update", {"content": content}, DOCUMENT, expected.id))
 
     def task_headers(self, project):
@@ -181,6 +195,26 @@ class Linear:
             if not row["archivedAt"]:
                 result.append({"id": row["id"], "title": row["title"],
                                "state_id": row["state"]["id"], "revision": row["updatedAt"]})
+        return result
+
+    def search_task_headers(self, project, term, *, limit=5):
+        require(isinstance(term, str) and term.strip() and 1 <= limit <= 5,
+                "Provide a bounded task search", Failure.INVALID)
+        # Query only title matches scoped to a project. Completed issues remain eligible.
+        fields = "id title state { id type } project { id } archivedAt"
+        query = ("query($id: String!, $term: String!, $limit: Int!) { project(id: $id) { id "
+                 "issues(first: $limit, filter: {title: {containsIgnoreCase: $term}}) "
+                 f"{{ nodes {{ {fields} }} }} }} }}")
+        row = self._query(query, id=identifier(project), term=term, limit=limit)["project"]
+        require(row and row["id"] == project, "Wrong search project", Failure.NOT_FOUND)
+        nodes = row["issues"]["nodes"]
+        require(len(nodes) <= limit, "Unbounded search response", Failure.UNAVAILABLE)
+        result = []
+        for item in nodes:
+            require(item["project"]["id"] == project, "Unrelated issue")
+            if not item["archivedAt"]:
+                result.append({"id": item["id"], "title": item["title"],
+                               "state_id": item["state"]["id"], "state_type": item["state"]["type"]})
         return result
 
     def tasks(self, project):
@@ -205,12 +239,23 @@ class Linear:
                 ("triage", "backlog", "unstarted", "started", "completed")}
 
     def create_task(self, project, team, title, description, state):
-        require(not any(item.title.casefold() == title.casefold() for item in self.tasks(project)),
-                "Task already exists")
-        result = task(self._write("issue", "Create", {
-            "id": resource_id("issue", project, title.casefold()), "projectId": project, "teamId": team,
-            "title": title, "description": description, "stateId": state, "useDefaultTemplate": False,
-        }, ISSUE))
+        # The caller has made a bounded search. The deterministic key also
+        # prevents a blind duplicate on a lost mutation reply.
+        key = resource_id("issue", project, title.strip().casefold(), description)
+        try:
+            result = task(self._write("issue", "Create", {
+                "id": key, "projectId": project, "teamId": team,
+                "title": title, "description": description, "stateId": state, "useDefaultTemplate": False,
+            }, ISSUE))
+        except HPMError as error:
+            if error.kind not in (Failure.UNAVAILABLE, Failure.CONFLICT):
+                raise
+            try:
+                result = self.task(project, key)
+            except HPMError:
+                raise error
+            require(result.title == title and result.description == description,
+                    "Uncertain creation differs")
         require(result.project_id == project and result.team_id == team and result.state_id == state,
                 "Unexpected issue scope or state")
         return result
