@@ -1,10 +1,20 @@
-# HPM 0.5 · targeted local upgrade
+# HPM 0.5.1 · targeted local upgrade
 
 The local Codex performs explicit updates. The cloud product client never
 checks releases, accesses repositories or publishes bindings; it can request
 local work via Linear when authorized. An explicit owner request authorizes
 mechanical changes within existing project policy. No routine audit, duplicate
 analysis, new task, extra application build or CI run is prescribed by HPM.
+
+## Patch from 0.5.0
+
+Use the release's updated local package. Keep protocol 0.5, schema 2 and
+the entire YAML unchanged. Preview and apply the managed local block below.
+Review only applicable active pins. Existing cloud instructions and context
+links stay valid. For an already synchronized project skip `sync-cloud`,
+Linear discovery and task inventory. If a previous migration was interrupted,
+finish only its missing steps. No change to project-specific release policy.
+On rollback restore the affected entry point and previous package.
 
 ## Update repository files
 
@@ -37,8 +47,7 @@ An explicit audit remains separate (reconciliation.md).
 
 ## Synchronize the existing Linear context
 
-After the binding is published, perform the one targeted Linear operation
-needed for the new cloud entry point. Use the published binding to verify
+Synchronize after publication on first migration to 0.5 or initial setup. Use the published binding to verify
 the native project backlink and actual HPM Context document by ID. Read
 existing content and synchronize only its HPM cloud binding section, using
 the local CLI or equivalent authorized native operations:
@@ -50,7 +59,11 @@ Omit --write only when a separate preview is requested.
 The command verifies the repo ID, Linear workspace/team, selected native
 project and existing context document; it does not enumerate projects or
 issues, create documents or change workflow states. A second run makes no
-write if the projection is already correct. A missing/conflicting record
+write if the projection is already correct. Validate native states on a new
+or changed projection only. An unknown version, ambiguous heading or
+conflicting identity stops the update. Resolve with the appropriate client.
+A ready projection confirms synchronization only. Host activation and live
+permissions require separate evidence. A missing/conflicting record
 blocks only cloud synchronization. Preserve existing text and pointers to
 product requirements, active work and decisions. Add concise cloud-specific
 product and acceptance rules to existing Linear context under project policy
@@ -58,8 +71,9 @@ only when needed; do not copy technical documentation. Keep provider binding
 information limited to protocol version, context/project/workspace/team IDs
 and the native state mapping. No new registry.
 
-For cloud project instructions use two short lines with the document link or
-native ID from .hpm/chatgpt.md:
+Prefer a direct document link with multiple Linear connections. The native
+ID from `.hpm/chatgpt.md` also works. Select a connection when ambiguous.
+Keep account-specific connection IDs out of shared project files.
 
     В проекте используется протокол HPM
     HPM Context: <Linear document link or ID>

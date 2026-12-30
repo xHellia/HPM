@@ -1,16 +1,16 @@
-# HPM 0.5 · local project workflow
+# HPM 0.5.1 · local project workflow
 
 Project repository: https://github.com/@REPOSITORY@
-Protocol: https://github.com/xHellia/HPM/tree/v0.5.0
+Protocol: https://github.com/xHellia/HPM/tree/v0.5.1
 
-Before project work, use the applicable project rules and relevant context.
-Use Linear for task scope, requirements, decisions and handoffs. Use the
-local repository, GitHub and optional design tools only when needed.
-Implement agreed work, verify proportionately and record evidence, skipped
-checks, publication and the next step in the native Linear task.
-Done requires owner acceptance; preserve project safety and engineering rules.
+Discuss supplied material directly. Before project work, verify .hpm/project.yaml
+and .hpm/rules.md when needed. Reuse verified context. Read the relevant Linear
+task and decisions by ID. Check scope, assignee and revision before changes.
+Respect project safety, branch, CI, design and acceptance rules.
+Append a Linear comment headed exactly `## HPM handoff` with task ID, scope
+or revision, changes, actual checks, skipped checks, published references,
+unpublished work, blockers, next action and acceptance. Done requires owner
+acceptance. Use GitHub and optional design tools only for relevant work.
 
-For an explicit HPM update use the target stable release's docs/upgrade.md.
-Keep updates targeted; no unrelated audit, extra task or app build.
-Maintain the existing Linear HPM Context binding and cloud entry point.
-Never migrate implicitly.
+Only upgrade on request using the target stable release's docs/upgrade.md.
+Keep patch updates targeted. No extra audit, task or build by default.

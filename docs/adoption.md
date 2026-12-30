@@ -54,7 +54,8 @@ uses the upgrade workflow instead of adoption.
 
 4. After merge, reconnect from a fresh client and read the published native
    IDs, context, instructions, state map and task history. Confirm no extra
-   project or task was created. Apply the ChatGPT entry point through its host;
+   project or task was created. Run `python -m core --repo owner/example sync-cloud --write`
+   after publication for initial 0.5 setup. Apply the ChatGPT entry point through its host and
    confirm it loads on a new conversation. A pending PR is not a verified binding.
 
 5. Inventory existing knowledge before moving documents into Linear. Use a

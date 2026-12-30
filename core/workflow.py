@@ -99,6 +99,8 @@ class Workflow:
             workspace, team = saved.workspace_id, saved.team_id
         require(workspace and team, "Select a Linear workspace and team", Failure.APPROVAL)
         actor = self.linear.access(identifier(workspace), identifier(team))
+        require(saved is not None or mapping is not None,
+                "Supply --mapping before creating a schema-2 project", Failure.INVALID)
         if mapping is not None:
             mapping = self._mapping(team, mapping)
             if saved and mapping != saved.workflow_states:
@@ -164,14 +166,14 @@ class Workflow:
         require(verified.binding == binding, "Published binding differs")
         return Connection(binding, verified.revision, commit, verified.actor)
 
-    def sync_cloud(self, repository, *, write=False):
-        """Explicit local publication of the minimal Linear context pointer."""
+    def bound(self, repository):
+        """Resolve a published binding directly. Discovery stays in connect()."""
         repo = self.repository.read(repository_name(repository))
         require(repo.config is not None, "Publish the project binding first", Failure.NOT_FOUND)
         binding = Binding.load(repo.config)
         require(binding.repository_id == repo.id and binding.repository.casefold() == repo.name.casefold(),
                 "Repository identity changed")
-        self.linear.access(binding.workspace_id, binding.team_id)
+        actor = self.linear.access(binding.workspace_id, binding.team_id)
         candidate = self.linear.project(binding.workspace_id, binding.team_id, binding.project_id)
         require(candidate.ref == binding.ref and candidate.eligible and candidate.repository_id == repo.id
                 and f"https://github.com/{repo.name}" in candidate.repository_urls, "Project backlink mismatch")
@@ -180,8 +182,16 @@ class Workflow:
                 and doc.content.splitlines()[:1] == [context_link(repo.id, binding.ref)]
                 and f"https://github.com/{repo.name}" in repository_urls(doc.content),
                 "Context backlink mismatch")
+        return repo, Connection(binding, repo.revision, None, actor), doc
+
+    def sync_cloud(self, repository, *, write=False):
+        """Explicit local publication of the minimal Linear context pointer."""
+        repo, connection, doc = self.bound(repository)
+        binding = connection.binding
         content = update_context(doc.content, binding)
         changed = content != doc.content
+        if changed:
+            self._mapping(binding.team_id, binding.workflow_states)
         if changed and write:
             require(self.repository.read(repository) == repo, "Repository changed before context update")
             updated = self.linear.update_document(doc, content)
@@ -193,6 +203,11 @@ class Workflow:
                 "project_instruction": f"В проекте используется протокол HPM\nHPM Context: {doc.id}"}
 
     def context(self, repository, *, brief=False):
+        if brief:
+            _, connection, index = self.bound(repository)
+            binding = connection.binding
+            tasks, more = self.linear.active_headers(binding.project_id, binding.team_id)
+            return {"connection": connection, "index": index, "tasks": tasks, "has_more": more}
         connection = self.connect(repository)
         binding = connection.binding
         documents = self.linear.documents(binding.project_id)
@@ -203,8 +218,7 @@ class Workflow:
         return {"connection": connection, "index": index,
                 "documents": [{"id": doc.id, "title": doc.title, "revision": doc.revision}
                               for doc in documents if doc != index],
-                "tasks": (self.linear.task_headers(binding.project_id) if brief
-                          else self.linear.tasks(binding.project_id))}
+                "tasks": self.linear.tasks(binding.project_id)}
 
     def _mapping(self, team, mapping):
         mapping = validate_mapping(mapping)
@@ -231,23 +245,48 @@ class Workflow:
         require(states[matches[0]].terminal == (logical == "done"), "Native state type mismatch")
         return matches[0]
 
-    def plan(self, repository, title, description, *, mapping=None):
-        binding = self.connect(repository).binding
+    def plan(self, repository, title, description, *, mapping=None, regression_of=None):
+        binding = self.bound(repository)[1].binding
         require(title.strip() and description.strip(), "Provide task title and acceptance criteria", Failure.INVALID)
-        headers = self.linear.search_task_headers(binding.project_id, title.strip())
-        matches = [self.linear.task(binding.project_id, row["id"]) for row in headers
-                   if row["title"].strip().casefold() == title.strip().casefold()]
-        if matches:
-            matches = [task for task in matches if task.team_id == binding.team_id]
-            require(matches, "Matching task is in another team")
-            exact = [task for task in matches if task.description == description]
-            require(len(exact) == 1, "Matching task differs or is ambiguous; use existing task or a distinct regression title")
-            return exact[0]
+        project, team = binding.project_id, binding.team_id
+        normalized = title.strip().casefold()
+        if regression_of:
+            original = self.linear.task(project, identifier(regression_of))
+            require(original.team_id == team and original.title.strip().casefold() != normalized,
+                    "Use a distinct regression title in the same team")
+            original_state = self.linear.states(team).get(original.state_id)
+            require(original_state and original_state.terminal, "Expected a completed regression source")
+            require(original.url, "Missing native task URL")
+            description = description.rstrip() + f"\n\nRegression of {original.url}"
+        active, closed, uncertain = [], [], []
+        for row in self.linear.search_task_headers(project, title.strip()):
+            same_title = row["title"].strip().casefold() == normalized
+            if row["state_type"] in ("completed", "canceled", "duplicate"):
+                if same_title:
+                    closed.append(row["id"])
+                continue
+            require(row["state_type"] in ("backlog", "triage", "unstarted", "started"),
+                    "Unknown candidate state")
+            candidate = self.linear.task(project, row["id"])
+            require(candidate.state_id == row["state_id"] and candidate.title == row["title"],
+                    "Candidate changed during search")
+            if same_title and candidate.team_id == team and candidate.description == description:
+                active.append(candidate)
+            elif same_title or candidate.description == description:
+                uncertain.append(row["id"])
+        if len(active) == 1 and not uncertain:
+            return active[0]
+        if active or uncertain:
+            ids = [task.id for task in active] + uncertain
+            raise HPMError(Failure.AMBIGUOUS, "Review active candidates: " + ", ".join(ids))
+        if closed:
+            raise HPMError(Failure.CONFLICT, "Closed matches: " + ", ".join(closed)
+                           + ". Review scope or use a distinct title for new work")
         state = self.state_id(binding, "backlog", mapping)
-        return self.linear.create_task(binding.project_id, binding.team_id, title, description, state)
+        return self.linear.create_task(project, team, title, description, state)
 
     def work(self, repository, issue, revision, *, state=None, handoff=None, mapping=None, accepted=False):
-        connection = self.connect(repository)
+        _, connection, _ = self.bound(repository)
         binding = connection.binding
         task = self.linear.task(binding.project_id, identifier(issue))
         require(task.team_id == binding.team_id and task.revision == revision, "Task scope or revision changed")
@@ -255,12 +294,14 @@ class Workflow:
         require(bool(state) != bool(handoff), "Choose a transition or handoff", Failure.INVALID)
         if handoff:
             return self.linear.append(task, handoff)
+        if binding.workflow_states and task.state_id == binding.workflow_states["done"]:
+            require(state == "done", "Completed task. Use a separate approved follow-up")
         require(state != "done" or accepted is True, "Explicit acceptance required", Failure.APPROVAL)
         target = self.state_id(binding, state, mapping)
         return task if task.state_id == target else self.linear.update_task(task, target)
 
     def decision(self, repository, title, content, *, revision=None):
-        binding = self.connect(repository).binding
+        binding = self.bound(repository)[1].binding
         require(title.strip() and content.strip() and title.strip().casefold() != CONTEXT.casefold(),
                 "Provide a distinct decision title and rationale", Failure.INVALID)
         documents = self.linear.documents(binding.project_id)

@@ -6,7 +6,7 @@ HPM is an open protocol for cloud product planning and local implementation
 using independent projects' existing tools. It has no central registry or
 server.
 
-[Download HPM 0.5](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Update](docs/upgrade.md)
+[Download HPM 0.5.1](https://github.com/xHellia/HPM/releases/latest) · [Protocol](docs/protocol.md) · [Update](docs/upgrade.md)
 
 ## Shared workflow
 
@@ -44,6 +44,10 @@ project settings. A persistent context link/ID is the practical binding:
     В проекте используется протокол HPM
     HPM Context: <Linear document link or ID>
 
+Prefer the document URL if you use multiple Linear connections. Choose
+the intended connection when ambiguous. Six optional role guides load
+on demand within each client's access boundaries.
+
 Actual host invocation and automatic identity from a single generic phrase
 remain to be verified in use. No need to give the link in each chat.
 
@@ -58,6 +62,10 @@ remain to be verified in use. No need to give the link in each chat.
 - To update HPM, request the local client to follow the stable release guide.
   No ordinary upgrade triggers an audit or extra CI/build. Synchronize the
   existing cloud binding once for the 0.5 migration.
+
+For a known task use `task ID --latest`. Use `context --brief` to see the
+index and up to five recently updated active tasks. The unqualified
+`context` command requests a full inventory. See [CLI routing](docs/routing.md).
 
 ## Project files and context
 

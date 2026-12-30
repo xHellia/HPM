@@ -126,3 +126,16 @@ During real project work verify these three scenarios:
 No new sandbox or compulsory token measurement. Other behavior requirements
 remain part of the protocol; simulated automation does not prove live host
 usage, connector capabilities or subscription usage.
+
+## HPM 0.5.1 acceptance
+
+- An A → B → A sequence preserves three events. Retrying the last report
+  leaves one copy. Editing a prior comment cannot falsely confirm delivery.
+- Reject future versions, ambiguous headings and invalid new state maps.
+  Keep an already synchronized 0.5 project unchanged on repeat.
+- Prefer active matches over closed ones. Regression work links to completed
+  work without changing it. New projects require a verified mapping.
+- A brief recovery returns at most five active task headers regardless of
+  project size. No project or document inventory is needed for known IDs.
+- Load cloud role guidance only as needed. Verify connection choice in real
+  use when several accounts are available. Keep the earlier live checks open.
