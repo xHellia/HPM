@@ -39,10 +39,10 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
-  release-0-5:
-    name: Publish HPM 0.5.0
+  release-0-5-1:
+    name: Publish HPM 0.5.1
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release HPM 0.5.0]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release HPM 0.5.1]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -56,9 +56,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python -c 'import json; assert json.load(open("plugin.json"))["version"] == "0.5.0"'
+          python -c 'import json; assert json.load(open("plugin.json"))["version"] == "0.5.1"'
           test -f dist/hpm-plugin.zip
           test -f dist/hpm-codex.zip
           test -f dist/hpm-chatgpt.zip
           test -f dist/hpm-native-chatgpt.zip
-          gh release create v0.5.0 dist/*.zip --target "$GITHUB_SHA" --title "HPM 0.5.0" --notes-file docs/releases/0.5.md --latest
+          gh release create v0.5.1 dist/*.zip --target "$GITHUB_SHA" --title "HPM 0.5.1" --notes-file docs/releases/0.5.1.md --latest

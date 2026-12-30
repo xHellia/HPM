@@ -1,5 +1,6 @@
 ## HPM handoff
 - Native task ID:
+- Task revision or agreed scope:
 - Actual changes:
 - Tests run and results:
 - Tests not run:

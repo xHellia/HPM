@@ -93,9 +93,11 @@ available. When full recovery is needed, use these shorter model-facing outputs:
     python -m core --repo owner/example context --brief
     python -m core --repo owner/example task ISSUE_ID --latest
 
-The first returns task headers rather than descriptions; the second returns
-the selected task and newest HPM handoff. Explicit context recovery still
-verifies binding and may need multiple provider calls. The CLI may inspect
-more provider data internally than it prints. No fixed token or latency
-savings are guaranteed by HPM; tool payloads, model context and host policies
-determine actual usage.
+Prefer `task ID --latest` for a known task. It stops at the newest exact
+handoff in creation order. For missing or closed pointers use
+`context --brief`, which returns the index and up to five recently updated started
+tasks in the bound project and team, with `has_more`. Report the last
+completed result separately. An empty active list says nothing about backlog.
+Reserve the full `context` command for explicit inventory. Online CLI
+calls still verify the published binding. Use host reads by ID when
+already verified. Network calls and model-visible output have different costs.

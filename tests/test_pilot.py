@@ -71,6 +71,15 @@ class Providers:
         elif query.startswith("mutation"):
             operation = re.search(r"\{ (\w+)\(", query)[1]
             result = self.mutate(operation, variables["input"], key)
+        elif "team" in variables and "orderBy: updatedAt" in query:
+            rows = [r for r in self.rows("issues", key)
+                    if r["team"]["id"] == variables["team"] and not r["archivedAt"]
+                    and r["state"]["id"] in ("2", "3", "5")]
+            rows.sort(key=lambda row: row["updatedAt"], reverse=True)
+            page = deepcopy(rows[:5])
+            for r in page:
+                r["state"]["type"] = "started"
+            result = {"project": {"id": key, "issues": {"nodes": page, "pageInfo": {"hasNextPage": len(rows) > 5}}}}
         elif "term" in variables:
             rows = [r for r in self.rows("issues", key)
                     if variables["term"].casefold() in r["title"].casefold()]
@@ -82,6 +91,8 @@ class Providers:
             field = re.search(r"(\w+)\(first:", query)[1]
             parent = {"issues": "project", "documents": "project", "states": "team", "comments": "issue"}.get(field)
             rows = self.rows(field, key)
+            if field == "comments" and "orderBy: createdAt" in query:
+                rows.sort(key=lambda row: row["createdAt"], reverse=True)
             start = int(variables["after"] or 0)
             more = start + 1 < len(rows) or self.broken_page
             page = {"nodes": rows[start:start + 1], "pageInfo": {
@@ -126,7 +137,7 @@ class Providers:
                                                       "pageInfo": {"hasNextPage": False}})
             row["description"] = values["description"]
         elif entity == "comment":
-            row.update(body=values["body"], issue={"id": values["issueId"]}, createdAt="2026-01-01")
+            row.update(body=values["body"], issue={"id": values["issueId"]}, createdAt=f"2026-01-01T00:00:{len(records):02d}Z")
         elif entity == "document":
             if "title" in values:
                 row.update(title=values["title"], project={"id": values["projectId"]})
@@ -134,6 +145,7 @@ class Providers:
         elif entity == "issue":
             if "title" in values:
                 row.update(title=values["title"], description=values["description"], assignee=None,
+                           url=f"https://linear.app/example/issue/{key}",
                            team={"id": values["teamId"]}, project={"id": values["projectId"]})
             row["state"] = {"id": values["stateId"]}
         self.write(operation)
@@ -149,7 +161,8 @@ class Pilot(unittest.TestCase):
         self.client = self.api.client()
 
     def bootstrap(self, **options):
-        return self.client.connect(REPO, "w", "t", name="Example", approved=True, **options)
+        return self.client.connect(REPO, "w", "t", name="Example", approved=True,
+                                   mapping=dict(zip(STATES, map(str, range(6)))), **options)
 
     def test_repeat_and_fresh_client(self):
         first = self.bootstrap()
@@ -191,7 +204,8 @@ class Pilot(unittest.TestCase):
         with self.assertRaises(HPMError):
             self.client.connect(REPO, "w", "t")
         with self.assertRaises(HPMError):
-            self.client.connect(REPO, "other", "t", approved=True, name="Example")
+            self.client.connect(REPO, "other", "t", approved=True, name="Example",
+                                mapping=dict(zip(STATES, map(str, range(6)))))
         self.assertFalse(self.api.writes)
 
     def test_second_page_duplicate_blocks_writes(self):
@@ -240,7 +254,7 @@ class Pilot(unittest.TestCase):
         self.assertEqual(other.context(REPO, brief=True)["tasks"],
                          [{"id": reviewed.id, "title": reviewed.title,
                            "state_id": reviewed.state_id, "revision": reviewed.revision}])
-        self.assertEqual(other.linear.handoffs(task.id)[0]["body"], evidence.render())
+        self.assertEqual(other.linear.handoffs(task.id)[0]["body"], evidence.render(task))
         self.assertEqual(len(self.api.comments), 1)
         with self.assertRaises(HPMError):
             other.work(REPO, task.id, reviewed.revision, state="done")

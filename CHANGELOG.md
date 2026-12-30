@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1](https://github.com/xHellia/HPM/releases/tag/v0.5.1) — 2026-12-30
+
+- Keep handoff events ordered and distinguish retries from a return to a prior result.
+- Validate new mappings and guard cloud sync against ambiguous sections and unknown versions.
+- Distinguish active and closed issues, support explicit regression references.
+- Bound brief context, resolve published records directly and read the latest handoff selectively.
+- Restore optional cloud role guides and clarify multi-connection routing.
+- Keep existing 0.5 YAML unchanged. Upgrade the local entry point only on request.
+
 ## [0.5.0](https://github.com/xHellia/HPM/releases/tag/v0.5.0) — 2026-12-29
 
 - Separate Linear-only cloud entry point from local engineering workflows.

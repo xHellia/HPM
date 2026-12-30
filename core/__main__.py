@@ -47,7 +47,7 @@ def parser():
     sync = commands.add_parser("sync-cloud", help="preview or update the published Linear HPM Context binding")
     sync.add_argument("--write", action="store_true")
     commands.add_parser("context").add_argument(
-        "--brief", action="store_true", help="return task headers without descriptions")
+        "--brief", action="store_true", help="show at most five recently updated active tasks and the context index")
     commands.add_parser("states")
     commands.add_parser("document").add_argument("id")
     read = commands.add_parser("task")
@@ -60,6 +60,8 @@ def parser():
             command.add_argument("title")
         else:
             command.add_argument("issue")
+        if action == "plan":
+            command.add_argument("--regression-of", help="reference a completed task in the same project and team")
         if action != "plan":
             command.add_argument("--revision", required=action != "decision")
         if action in ("plan", "transition"):
@@ -107,14 +109,14 @@ def execute(args, workflow=None):
     if args.command == "context":
         return workflow.context(repo, brief=args.brief)
     if args.command in ("states", "task", "document"):
-        binding = workflow.connect(repo).binding
+        binding = workflow.bound(repo)[1].binding
         if args.command == "states":
             return workflow.linear.states(binding.team_id)
         if args.command == "document":
             return workflow.linear.document(binding.project_id, identifier(args.id))
         task = workflow.linear.task(binding.project_id, identifier(args.issue))
-        handoffs = workflow.linear.handoffs(task.id)
-        return {"task": task, "handoffs": handoffs[:1] if args.latest else handoffs}
+        require(task.team_id == binding.team_id, "Task belongs to another team")
+        return {"task": task, "handoffs": workflow.linear.handoffs(task.id, latest=args.latest)}
     if args.command == "decision":
         return workflow.decision(repo, args.title, sys.stdin.read(), revision=args.revision)
     if args.command == "handoff":
@@ -122,7 +124,7 @@ def execute(args, workflow=None):
         return {"comment_id": workflow.work(repo, args.issue, args.revision, handoff=evidence)}
     mapping = json.loads(args.mapping) if args.mapping else None
     if args.command == "plan":
-        return workflow.plan(repo, args.title, sys.stdin.read(), mapping=mapping)
+        return workflow.plan(repo, args.title, sys.stdin.read(), mapping=mapping, regression_of=args.regression_of)
     return workflow.work(repo, args.issue, args.revision, state=args.state, mapping=mapping,
                          accepted=args.accepted)
 

@@ -183,7 +183,11 @@ class Upgrade(unittest.TestCase):
     def test_legacy_schema_and_reviewed_mapping_upgrade(self):
         api = Providers()
         client = api.client()
-        first = client.connect(REPO, "w", "t", name="Example", approved=True)
+        from dataclasses import replace
+        current = client.connect(REPO, "w", "t", name="Example", approved=True, mapping=MAPPING)
+        legacy = replace(current.binding, workflow_states=None, protocol_version="0.1")
+        api.config = base64.b64encode(legacy.dump()).decode()
+        first = client.connect(REPO)
         self.assertIn(b"schema_version: 1", first.binding.dump())
         with self.assertRaises(HPMError):
             client.connect(REPO, mapping=MAPPING)

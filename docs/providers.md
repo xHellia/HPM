@@ -37,8 +37,23 @@ Use a known issue ID or bounded project-scoped title/keyword search (including c
 
 For decisions use a uniquely titled project document. Check its ID and revision before updating and preserve user-authored content. Append handoff evidence as a comment starting with `## HPM handoff`. Use the packaged template, including tests not run and unpublished changes. Inspect existing comments before retrying. Fetch the latest relevant handoff by creation time. Local technical evidence is the implementer's responsibility. Cloud reports what Linear says and never opens GitHub links.
 
+For existing bindings address the published project and context by ID
+during ordinary CLI operations. Use full discovery on connect, adoption
+or conflicting identity. New projects require an explicit state map before
+any creation. A closed match is never a successful plan. For a confirmed
+regression use a distinct title and `plan TITLE --write --regression-of ID`
+with criteria on stdin. This adds the original task's native URL to the
+description. Keep the original closed. For incorrect or ambiguous matches
+review the returned IDs before proceeding.
+
+Compare the exact first line of a handoff and use creation order. Include
+the native issue ID and task revision or scope. Confirm current text before
+reusing the newest report on retry. Preserve edited comments. The CLI
+records the task revision it read. Compare requirements when evidence
+might be outdated, since unrelated edits can also change revisions.
+
 ## Implementation limits
 
 The Python adapters use GitHub REST and Linear GraphQL. The CLI uses environment credentials. The standalone cloud skill uses authorized Linear operations, selective queries and readback, without GitHub, Python or local files. Use provider-generated IDs if the host cannot set them. Serialize bootstrap across clients.
 
-The local adapter supplies stable UUIDs for new Linear records and rechecks GitHub head, Linear ownership and revisions before writing. These checks cannot make cross-service writes atomic. Linear visibility may omit private teams. Use a fully visible disposable workspace and verify token scopes independently. Protected branches require separate approved publication: prepare returns pending YAML without a GitHub mutation, and authorized clients create/review/merge the PR. Native Linear adoption uses read-before-write ProjectUpdate; it must be live-tested. The CLI returns typed errors and stops on uncertain writes.
+The local adapter supplies stable UUIDs for new Linear records. It verifies the binding on online commands and checks affected task ownership and revisions before editing. These checks cannot make cross-service writes atomic. Linear visibility may omit private teams. Use a fully visible disposable workspace and verify token scopes independently. Protected branches require separate approved publication: prepare returns pending YAML without a GitHub mutation, and authorized clients create/review/merge the PR. Native Linear adoption uses read-before-write ProjectUpdate; it must be live-tested. The CLI returns typed errors and stops on uncertain writes.

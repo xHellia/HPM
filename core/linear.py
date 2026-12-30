@@ -8,7 +8,7 @@ from .model import Document, Failure, HPMError, Task, TaskState, identifier, req
 
 PROJECT = "id name description archivedAt teams(first: 50) { nodes { id } pageInfo { hasNextPage } }"
 DOCUMENT = "id project { id } title content updatedAt archivedAt"
-ISSUE = "id project { id } team { id } title description state { id } assignee { id } updatedAt archivedAt"
+ISSUE = "id url project { id } team { id } title description state { id } assignee { id } updatedAt archivedAt"
 COMMENT = "id body createdAt archivedAt"
 
 def resource_id(*parts):
@@ -24,7 +24,7 @@ def document(row):
 def task(row):
     return Task(row["id"], row["project"]["id"], row["team"]["id"], row["title"],
                 row["description"] or "", row["state"]["id"], (row["assignee"] or {}).get("id"),
-                row["updatedAt"])
+                row["updatedAt"], row.get("url"))
 
 
 class Linear:
@@ -45,6 +45,9 @@ class Linear:
 
     def _pages(self, field, fields, *, parent=None, id=None):
         args = "first: 50, after: $after, includeArchived: true"
+        if field == "comments":
+            args = ('first: 5, after: $after, orderBy: createdAt, '
+                    'filter: {body: {contains: "HPM handoff"}}')
         selection = f"{field}({args}) {{ nodes {{ {fields} }} pageInfo {{ hasNextPage endCursor }} }}"
         variables = {}
         signature = "$after: String"
@@ -186,16 +189,28 @@ class Linear:
         require(self.document(expected.project_id, expected.id) == expected, "Document changed")
         return document(self._write("document", "Update", {"content": content}, DOCUMENT, expected.id))
 
-    def task_headers(self, project):
-        fields = "id project { id } title state { id } updatedAt archivedAt"
-        rows = self._pages("issues", fields, parent="project", id=project)
-        result = []
-        for row in rows:
-            require(row["project"]["id"] == project, "Unrelated issue")
-            if not row["archivedAt"]:
-                result.append({"id": row["id"], "title": row["title"],
-                               "state_id": row["state"]["id"], "revision": row["updatedAt"]})
-        return result
+    def active_headers(self, project, team):
+        query = """query($id: String!, $team: ID!) {
+            project(id: $id) { id issues(first: 5, orderBy: updatedAt,
+                filter: {team: {id: {eq: $team}}, state: {type: {eq: "started"}}}) {
+                nodes { id title project { id } team { id } state { id type } updatedAt archivedAt }
+                pageInfo { hasNextPage }
+            } }
+        }"""
+        row = self._query(query, id=identifier(project), team=identifier(team))["project"]
+        require(row and row["id"] == project, "Wrong project", Failure.NOT_FOUND)
+        page = row["issues"]
+        more = page["pageInfo"]["hasNextPage"]
+        require(len(page["nodes"]) <= 5 and type(more) is bool,
+                "Unexpected active work page", Failure.UNAVAILABLE)
+        tasks = []
+        for item in page["nodes"]:
+            require(item["project"]["id"] == project and item["team"]["id"] == team
+                    and item["state"]["type"] == "started" and not item["archivedAt"],
+                    "Unexpected active task scope")
+            tasks.append({"id": item["id"], "title": item["title"],
+                          "state_id": item["state"]["id"], "revision": item["updatedAt"]})
+        return tasks, more
 
     def search_task_headers(self, project, term, *, limit=5):
         require(isinstance(term, str) and term.strip() and 1 <= limit <= 5,
@@ -267,15 +282,29 @@ class Linear:
                 and result.state_id == state, "Unexpected issue scope or state")
         return result
 
-    def handoffs(self, issue):
-        rows = self._pages("comments", COMMENT, parent="issue", id=issue)
-        return sorted((row for row in rows if not row["archivedAt"] and row["body"].startswith("## HPM handoff")),
-                      key=lambda row: (row["createdAt"], row["id"]), reverse=True)
+    def handoffs(self, issue, *, latest=False):
+        # Linear first + createdAt yields newest first. Continue past drafts.
+        result = []
+        for row in self._pages("comments", COMMENT, parent="issue", id=issue):
+            if row["archivedAt"] or row["body"].splitlines()[:1] != ["## HPM handoff"]:
+                continue
+            result.append(row)
+            if latest:
+                break
+        return result
 
     def append(self, expected, evidence):
-        body = evidence.render()
-        key = resource_id("handoff", expected.id, body)
-        if any(row["id"] == key for row in self.handoffs(expected.id)):
-            return key
+        body = evidence.render(expected)
+        recent = self.handoffs(expected.id, latest=True)
+        previous = recent[0] if recent else None
         require(self.task(expected.project_id, expected.id) == expected, "Task changed")
-        return self._write("comment", "Create", {"id": key, "issueId": expected.id, "body": body}, COMMENT)["id"]
+        if previous and previous["body"] == body:
+            return previous["id"]
+        # A new event follows the previous one. A lost reply can be retried
+        # against the same predecessor without confusing A -> B -> A with A.
+        key = resource_id("handoff", expected.id, previous["id"] if previous else "", body)
+        row = self._write("comment", "Create",
+                          {"id": key, "issueId": expected.id, "body": body}, COMMENT)
+        require(row["body"] == body and not row["archivedAt"],
+                "Handoff changed during publication. Inspect before retrying")
+        return row["id"]

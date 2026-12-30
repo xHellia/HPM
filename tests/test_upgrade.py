@@ -87,7 +87,7 @@ class ProjectUpgrade(unittest.TestCase):
         (self.root / "docs/PROJECT_BOOTSTRAP.md").mkdir()
         with patch.object(upgrade, "inventory", side_effect=AssertionError("unexpected audit")):
             report = self.preview(diff=True)
-            self.assertEqual(report["target_release"], "0.5.0")
+            self.assertEqual(report["target_release"], "0.5.1")
             self.assertEqual((report["from_protocol"], report["to_protocol"]), ("0.4", "0.5"))
             self.assertEqual([c["path"] for c in report["changes"]],
                              ["AGENTS.md", ".hpm/chatgpt.md", upgrade.CONFIG])
@@ -97,9 +97,29 @@ class ProjectUpgrade(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), raw.replace(b'"0.4"', b'"0.5"'))
         self.assertEqual(self.rules.read_bytes(), rules)
         self.assertTrue(self.agents.read_bytes().startswith(self.user))
-        self.assertIn(b"/tree/v0.5.0", self.agents.read_bytes())
+        self.assertIn(b"/tree/v0.5.1", self.agents.read_bytes())
         self.assertIn(b"HPM Context in Linear (document ID): d.", cloud.read_bytes())
         self.assertNotIn(b"github.com", cloud.read_bytes())
+
+    def test_05_patch_only_updates_local_block_on_request(self):
+        raw = self.raw.replace(b"0.2", b"0.5")
+        self.config.write_bytes(raw)
+        old = instructions.render_template(BINDING, "agent-0.5.0.md")
+        self.agents.write_bytes(instructions.managed(self.user, old))
+        cloud = self.root / ".hpm/chatgpt.md"
+        old_cloud = instructions.managed(None, instructions.template(BINDING, "chatgpt"))
+        cloud.write_bytes(old_cloud)
+        self.rules.write_bytes(b"Use HPM 0.5.0")
+        self.assertEqual(instructions.plan(self.root), [])
+        report = self.preview()
+        self.assertEqual(report["version_pin_candidates"], [{"path": upgrade.RULES, "line": 1}])
+        self.assertEqual([c["path"] for c in report["changes"]], ["AGENTS.md"])
+        self.preview(write=True, reviewed=report["review_sha256"])
+        self.assertTrue(self.agents.read_bytes().startswith(self.user))
+        self.assertIn(b"## HPM handoff", self.agents.read_bytes())
+        self.assertEqual(self.config.read_bytes(), raw)
+        self.assertEqual(cloud.read_bytes(), old_cloud)
+        self.assertEqual(self.preview()["changes"], [])
 
     def test_reconcile_before_adoption_without_leaking_contents(self):
         self.config.unlink()
@@ -200,9 +220,9 @@ class ProjectUpgrade(unittest.TestCase):
         import yaml
         root = package.ROOT
         version = json.loads((root / "plugin.json").read_text())["version"]
-        self.assertEqual(version, "0.5.0")
+        self.assertEqual(version, "0.5.1")
         self.assertEqual(Binding.load((root / "examples/project-v2.yaml").read_bytes()).protocol_version, "0.5")
-        self.assertIn(b"/tree/v0.5.0", instructions.template(BINDING))
+        self.assertIn(b"/tree/v0.5.1", instructions.template(BINDING))
         readme = (root / "README.md").read_text(encoding="utf-8")
         self.assertNotRegex(readme, r"(?m)^## HPM \d+\.\d+")
         for skill in (root / "skills").glob("*/SKILL.md"):

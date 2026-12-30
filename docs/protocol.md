@@ -1,4 +1,4 @@
-# HPM 0.5 — protocol 0.5 (schema 2; local compatibility with 0.1–0.4)
+# HPM 0.5.1 — protocol 0.5 (schema 2; local compatibility with 0.1–0.4)
 
 ## Scope
 HPM is a portable standard, not a project registry or hosted service. Each project retains ownership of its data and native identifiers. No mandatory HPM server or database. The repository is the source of truth; plugins, Skills, CLI and agent-specific entry points are adapters. No AI platform owns the protocol.
@@ -39,6 +39,12 @@ Choose the relevant Business Analyst, Product Manager, Product Owner, UX Designe
 
 ## Task lifecycle
 Map logical states backlog, ready, in progress, done and optional review/blocked to distinct native provider states. Prefer a published schema-2 mapping; never silently substitute an unrelated state when review or blocked is unavailable. Use a bounded, project-scoped search before creating tasks, including completed issues. Read only relevant candidates. A few duplicates are accepted; audit separately. Record scope, acceptance criteria and relevant links. Check existing ownership and avoid concurrent conflicting edits. Before handoff record actual changes, tests and results, blockers, branch/commit/PR references and next action. Do not mark done without required acceptance. Never claim tests were run when they were not.
+
+Only reuse active matches. Keep completed tasks closed and link approved
+regressions to them. Match the exact first line `## HPM handoff`.
+A retry of the latest identical report for the same task revision may reuse
+that comment. A return to an earlier result after intervening work requires
+a fresh comment. Project acceptance and evidence requirements still apply.
 
 ## Source of truth
 Linear: product intent, decisions, requirements, tasks and project context index.

@@ -12,7 +12,7 @@ from .model import Binding, Failure, repository_name, require
 
 CONFIG = ".hpm/project.yaml"
 RULES = ".hpm/rules.md"
-RELEASE = "0.5.0"
+RELEASE = "0.5.1"
 UPDATE_SOURCES = (*TARGETS.values(), RULES)
 AUDIT_SOURCES = (*UPDATE_SOURCES, "docs/PROJECT_BOOTSTRAP.md", "docs/ENGINEERING_GOVERNANCE.md")
 TOPICS = {
@@ -23,7 +23,7 @@ TOPICS = {
     "engineering": r"\b(?:git|ci|pr|lint|apk)\b|сборк|тесты",
     "safety": r"safety|security|privacy|безопасн|конфиденц",
 }
-PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.[1234]\b", re.I)
+PIN = re.compile(r"(?:\bhpm(?:\s+protocol)?\s+v?|/HPM/tree/v)0\.(?:[1234]\b|5\.0\b)", re.I)
 
 
 def snapshot(root, extra, *, audit=False):
@@ -118,6 +118,8 @@ def prepare(files, repo):
         if marked and new != old:
             previous = [template(replace(target, protocol_version=v)) for v in ("0.2", "0.3", "0.4")]
             previous.append(render_template(target, "agent-0.4.0.md"))
+            if client != "chatgpt":
+                previous.append(render_template(target, "agent-0.5.0.md"))
             require(any(managed(old, body) == old for body in previous),
                     f"Unknown managed template in {path}. Review manually")
         if new != old:

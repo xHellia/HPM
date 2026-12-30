@@ -110,8 +110,9 @@ def plan(root, targets=DEFAULT_TARGETS, *, binding_content=None):
         path = TARGETS[target]
         before = read(root, path)
         # A patch update is explicit, even though the protocol version is unchanged.
-        if (binding.protocol_version == "0.4" and before is not None
-                and managed(before, render_template(binding, "agent-0.4.0.md")) == before):
+        pinned = {"0.4": "agent-0.4.0.md", "0.5": "agent-0.5.0.md"}.get(binding.protocol_version)
+        if (pinned and before is not None and (binding.protocol_version != "0.5" or target != "chatgpt")
+                and managed(before, render_template(binding, pinned)) == before):
             continue
         after = managed(before, template(binding, target))
         if before != after:
