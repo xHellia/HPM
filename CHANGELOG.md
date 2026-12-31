@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/xHellia/HPM/releases/tag/v0.5.2) — 2026-12-31
+
+- Make HPM Context the sole Linear protocol entry point. Keep the project binding authoritative.
+- Separate cloud and local guidance in new contexts. Keep historical evidence and independent document versions.
+- Add an explicit read-only Linear document audit and reviewed single-document cleanup.
+- Preserve protocol 0.5, schema 2, and the existing cloud entry point. No background document scan.
+
 ## [0.5.1](https://github.com/xHellia/HPM/releases/tag/v0.5.1) — 2026-12-30
 
 - Keep handoff events ordered and distinguish retries from a return to a prior result.

@@ -17,4 +17,6 @@ owner the generated short cloud instructions with the context link/ID. Report
 pending activation; do not open unrelated records or claim cloud activation.
 Repeated updates stop when the affected files and projection are current.
 Cloud clients request local work instead of updating repositories.
-For explicit reconciliation use references/reconciliation.md only.
+For an explicit Linear documentation audit use audit-context and the
+procedure in upgrade.md. Never scan or clean topic documents on a routine
+patch. Use references/reconciliation.md for local instruction review.

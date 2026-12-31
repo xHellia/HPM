@@ -69,7 +69,9 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn(f"{role}.md", entry)
                 self.assertEqual(native.read("skills/" + name), cloud.read(name))
                 self.assertNotEqual(cloud.read(name), portable.read(f"skills/hpm/references/{role}.md"))
-            self.assertIn("skills/hpm/scripts/templates/agent-0.5.0.md", portable.namelist())
+            for filename in ("agent-0.5.0.md", "agent-0.5.1.md", "context.md"):
+                self.assertIn("skills/hpm/scripts/templates/" + filename, portable.namelist())
+            self.assertIn("skills/hpm/scripts/core/context_audit.py", portable.namelist())
             self.assertEqual(portable.read("LICENSE"), cloud.read("hpm/LICENSE"))
             self.assertEqual(portable.read("LICENSE"), native.read("LICENSE"))
             self.assertNotIn(".app.json", portable.namelist())
