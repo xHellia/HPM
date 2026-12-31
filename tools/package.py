@@ -42,7 +42,7 @@ def build():
                  "templates/agent.md", "templates/rules.md", "docs/customization.md",
                  "docs/adoption.md", "docs/design.md", "docs/upgrade.md", "templates/agent-legacy.md",
                  "templates/agent-0.3.md", "templates/agent-0.4.0.md", "templates/agent-0.4.1.md",
-                 "templates/agent-cloud.md", "templates/agent-0.5.0.md", "docs/cloud-linear.md", "docs/routing.md", "docs/reconciliation.md",
+                 "templates/agent-cloud.md", "templates/agent-0.5.0.md", "templates/agent-0.5.1.md", "docs/cloud-linear.md", "docs/routing.md", "docs/reconciliation.md",
                  *sorted((ROOT / "docs/roles").glob("*.md"))):
         content = (ROOT / name).read_bytes()
         plugin[f"skills/hpm/references/{Path(name).name}"] = content
@@ -52,7 +52,8 @@ def build():
         cloud[f"hpm/references/roles/{role.name}"] = role.read_bytes()
     for source in [*sorted((ROOT / "core").glob("*.py")), ROOT / "requirements.txt", ROOT / "templates/agent.md", ROOT / "templates/agent-legacy.md",
                    ROOT / "templates/agent-0.3.md", ROOT / "templates/agent-0.4.0.md", ROOT / "templates/agent-0.4.1.md",
-                   ROOT / "templates/agent-cloud.md", ROOT / "templates/agent-0.5.0.md", ROOT / "templates/rules.md"]:
+                   ROOT / "templates/agent-cloud.md", ROOT / "templates/agent-0.5.0.md",
+                   ROOT / "templates/agent-0.5.1.md", ROOT / "templates/context.md", ROOT / "templates/rules.md"]:
         plugin[f"skills/hpm/scripts/{source.relative_to(ROOT).as_posix()}"] = source.read_bytes()
     local = {f"plugins/hpm/{key}": value for key, value in plugin.items()}
     local[marketplace] = catalog

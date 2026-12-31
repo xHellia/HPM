@@ -10,7 +10,7 @@ from .github import GitHub, remote_name
 from .linear import Linear
 from .model import Failure, Handoff, HPMError, identifier, require
 from .workflow import PreparedConnection, STATES, Workflow
-from . import instructions, upgrade
+from . import context_audit, instructions, upgrade
 
 
 def parser():
@@ -44,6 +44,12 @@ def parser():
             review.add_argument("--diff", action="store_true")
             review.add_argument("--write", action="store_true", help="apply locally after review")
             review.add_argument("--reviewed", help="review_sha256 from the exact preview")
+    audit = commands.add_parser("audit-context", help="explicit read-only Linear document audit")
+    audit.add_argument("--document", help="preview one verified Linear document with an exact diff")
+    clean = commands.add_parser("clean-context", help="apply one approved Linear document preview")
+    clean.add_argument("--document", required=True)
+    clean.add_argument("--reviewed", required=True, help="digest of the exact approved preview")
+    clean.add_argument("--write", action="store_true", required=True)
     sync = commands.add_parser("sync-cloud", help="preview or update the published Linear HPM Context binding")
     sync.add_argument("--write", action="store_true")
     commands.add_parser("context").add_argument(
@@ -104,6 +110,9 @@ def execute(args, workflow=None):
         return result
     if args.command == "audit-existing":
         return workflow.audit_existing(repo, args.workspace, args.team, args.project)
+    if args.command in ("audit-context", "clean-context"):
+        return context_audit.review(workflow, repo, args.document, write=args.command == "clean-context",
+                                    reviewed=getattr(args, "reviewed", None))
     if args.command == "sync-cloud":
         return workflow.sync_cloud(repo, write=args.write)
     if args.command == "context":

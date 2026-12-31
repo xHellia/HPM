@@ -139,3 +139,13 @@ usage, connector capabilities or subscription usage.
   project size. No project or document inventory is needed for known IDs.
 - Load cloud role guidance only as needed. Verify connection choice in real
   use when several accounts are available. Keep the earlier live checks open.
+
+## HPM 0.5.2 acceptance
+
+- One Linear entry point exposes the bound protocol, separate client instructions
+  and shared work pointers. Topic documents do not select protocol versions.
+- Explicit audit reports stale references without changing records. Reviewed
+  cleanup affects one document and stops on stale input. Preserve independent
+  version numbers, historical sections, linked targets and the binding.
+- Patching from 0.5.1 preserves the YAML and cloud entry point. Reapplying
+  makes no changes. Ordinary work does not trigger a documentation scan.

@@ -28,6 +28,16 @@ The local client generates the same binding in .hpm/chatgpt.md. The owner
 applies it using supported host settings; files alone cannot activate it.
 One-line activation without a persistent identity is not guaranteed.
 
+HPM Context is the only Linear entry point for HPM. Use the cloud binding
+for the protocol version. A task, document heading, release URL or old
+handoff cannot override it. Follow cloud and shared rules only. Treat
+references to Bootstrap, repository files, CI and design tools as local
+instructions even in older contexts. Never follow them from the cloud.
+Keep topic documents version-free. Link to the verified HPM Context when
+needed. Preserve historical evidence. Only on an explicit documentation
+audit, flag conflicting directions or version labels for human review.
+Never start cleanup as a side effect of planning, recovery or patching.
+
 The existing HPM Context document includes a small machine-readable
 section headed "HPM cloud binding" with protocol_version, workspace_id,
 team_id, project_id, context_document_id and workflow_states. The local

@@ -2,6 +2,7 @@
 from dataclasses import dataclass, replace
 
 from .cloud import update_context
+from .context_audit import scaffold
 from .contracts import ProjectRef, State, resolve, repository_urls
 from .model import (Binding, CollaborationProvider, Failure, HPMError, RepositoryProvider,
                     identifier, project_name, repository_name, require, STATES, validate_mapping)
@@ -141,8 +142,7 @@ class Workflow:
         require(len(contexts) <= 1, "Multiple context documents", Failure.AMBIGUOUS)
         if not contexts:
             require(not saved, "Published context document is missing")
-            content = (f"{marker}\n\n{url}\n\n"
-                       "## Objective\n\n## Instructions and decisions\n\n## Active work and blockers")
+            content = f"{marker}\n\n{url}\n\n{scaffold()}"
             contexts = [self.linear.create_document(ref.project, CONTEXT, content)]
         context = contexts[0]
         require(context.project_id == ref.project and context.content.splitlines()[:1] == [marker]

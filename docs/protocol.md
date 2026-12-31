@@ -1,4 +1,4 @@
-# HPM 0.5.1 — protocol 0.5 (schema 2; local compatibility with 0.1–0.4)
+# HPM 0.5.2 — protocol 0.5 (schema 2; local compatibility with 0.1–0.4)
 
 ## Scope
 HPM is a portable standard, not a project registry or hosted service. Each project retains ownership of its data and native identifiers. No mandatory HPM server or database. The repository is the source of truth; plugins, Skills, CLI and agent-specific entry points are adapters. No AI platform owns the protocol.
@@ -16,6 +16,26 @@ Repository setup, code, verification, publication and HPM updates belong to
 the local client. Optional project-specific integrations are defined by
 the project; for cloud design discussion use supplied material. The two
 entry points share the native tasks and acceptance policy.
+
+## Protocol authority
+
+The published `.hpm/project.yaml` selects the protocol version for a project.
+HPM Context is its sole Linear entry point. The managed cloud binding
+reflects that version. A package patch number is not a project protocol
+version. A mismatch requires local reconciliation before dependent writes.
+Never select a protocol from a heading, task, handoff or release link.
+
+Keep shared product constraints and pointers in the index, cloud planning
+instructions in the cloud section and repository, Bootstrap, design tool
+and CI directions in the local section. Legacy engineering directions
+apply to the local client only. Topic documents own domain rules and
+may link to HPM Context. Do not repeat current HPM versions or bootstrap
+procedures there. Preserve independent product and governance versions,
+historical decisions, migration records, comments and handoffs.
+
+Check stale references on an explicit documentation audit. Cleaning a
+selected document requires a separate approved preview. Never trigger
+an inventory or cleanup from ordinary work, connection or patching.
 
 ## Connect (local)
 1. Resolve the explicit project URL or local repository remote; inspect existing configuration and instructions.

@@ -1,4 +1,4 @@
-# HPM 0.5.1 · targeted local upgrade
+# HPM 0.5.2 · targeted local upgrade
 
 The local Codex performs explicit updates. The cloud product client never
 checks releases, accesses repositories or publishes bindings; it can request
@@ -6,7 +6,7 @@ local work via Linear when authorized. An explicit owner request authorizes
 mechanical changes within existing project policy. No routine audit, duplicate
 analysis, new task, extra application build or CI run is prescribed by HPM.
 
-## Patch from 0.5.0
+## Patch from 0.5.0 or 0.5.1
 
 Use the release's updated local package. Keep protocol 0.5, schema 2 and
 the entire YAML unchanged. Preview and apply the managed local block below.
@@ -15,6 +15,41 @@ links stay valid. For an already synchronized project skip `sync-cloud`,
 Linear discovery and task inventory. If a previous migration was interrupted,
 finish only its missing steps. No change to project-specific release policy.
 On rollback restore the affected entry point and previous package.
+
+## Linear document review
+
+This is an optional one-time operation for an agreed documentation
+migration or an explicit audit. Skip it for normal patches. The local CLI
+uses the published binding and existing project. It never creates an index,
+opens linked URLs or reads tasks for this operation.
+
+    python -m core --repo owner/example audit-context
+    python -m core --repo owner/example audit-context --document DOCUMENT_ID
+
+The first command scans active Linear project documents and returns IDs,
+titles and candidate line numbers. The second reads just the selected
+document and index and shows the proposed diff and review digest when
+an edit is supported. Line zero refers to the document or its title.
+Treat these as suggestions. Review ambiguous references and localized
+wording manually. Preserve historical sections and task evidence. Flag
+duplicated startup rules, links to obsolete HPM releases and cloud directions
+to repository files. A linked engineering reference can remain for local use.
+
+After explicit owner approval of the exact diff, apply one document at a time.
+
+    python -m core --repo owner/example clean-context --document DOCUMENT_ID --reviewed REVIEW_SHA256 --write
+
+The command can remove an HPM pin from recognized Ideas headings or
+Engineering Governance link captions, scope a known legacy Bootstrap
+instruction to the local client and add missing client guidance to the
+index. It never rewrites arbitrary prose, issue history or links. Keep
+product constraints intact. For other cases agree on exact edits separately.
+Link topic documents to HPM Context where useful. No replacement version pin.
+
+Synchronize a missing binding first. A changed revision invalidates review.
+For uncertain writes, read the document before retrying. Recheck the
+specific document after edits. For rollback reverse only the approved diff
+against current content under the same project policy. No batch write.
 
 ## Update repository files
 
@@ -40,7 +75,7 @@ From the pinned release or packaged scripts directory:
 
 Apply the exact preview hash. No additional owner confirmation for a routine
 authorized update unless actual project policy requires it. The CLI changes
-only local files and preserves all project-owned text. At 0.5 a repeat is a
+only local files and preserves all project-owned text. After updating the entry points a repeat is a
 no-op. Review just the affected diff and publish once according to project
 policy. Reuse an existing update PR if required; no extra builds or polling.
 An explicit audit remains separate (reconciliation.md).
